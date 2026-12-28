@@ -1,0 +1,23 @@
+{
+  "docVersion": "1.0.0",
+  "resource": {
+    "name": "DecideItem",
+    "kind": "package",
+    "apiVersion": "orchestrator.uipath.com/v1",
+    "projectKey": "1bc6c77e-9bd9-4bef-8c0d-52080b7cf6f5",
+    "isOverridable": true,
+    "dependencies": [],
+    "runtimeDependencies": [],
+    "folders": [
+      {
+        "fullyQualifiedName": "solution_folder"
+      }
+    ],
+    "spec": {
+      "name": "DecideItem"
+    },
+    "locks": [],
+    "key": "cb2861a9-5b73-4563-9467-20046bcf2bdb",
+    "files": []
+  }
+}
