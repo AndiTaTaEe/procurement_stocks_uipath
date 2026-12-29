@@ -1,386 +1,395 @@
-<Activity mc:Ignorable="sap sap2010" x:Class="DecideItem" this:DecideItem.in_TimeoutMs="120000" mva:VisualBasic.Settings="{x:Null}" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1"
-xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
-xmlns:jn="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json"
-xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-xmlns:mva="clr-namespace:Microsoft.VisualBasic.Activities;assembly=System.Activities"
-xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib"
-xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
-xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
-xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib"
-xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=mscorlib"
-xmlns:this="clr-namespace:"
-xmlns:uasj="clr-namespace:UiPath.Activities.System.Jobs;assembly=UiPath.System.Activities"
-xmlns:uca="clr-namespace:UiPath.Core.Activities;assembly=UiPath.System.Activities"
-xmlns:ui="http://schemas.uipath.com/workflow/activities"
-xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <x:Members>
-        <x:Property Name="in_ProcessName" Type="InArgument(x:String)" />
-        <x:Property Name="in_FolderPath" Type="InArgument(x:String)" />
-        <x:Property Name="in_FactsJson" Type="InArgument(x:String)" />
-        <x:Property Name="in_TimeoutMs" Type="InArgument(x:Int32)" />
-        <x:Property Name="out_Ok" Type="OutArgument(x:Boolean)" />
-        <x:Property Name="out_Outcome" Type="OutArgument(x:String)" />
-        <x:Property Name="out_ReasonCodes" Type="OutArgument(jn:JArray)" />
-        <x:Property Name="out_Explanation" Type="OutArgument(x:String)" />
-        <x:Property Name="out_RawOutput" Type="OutArgument(x:String)" />
-    </x:Members>
-    <TextExpression.NamespacesForImplementation>
-        <sco:Collection x:TypeArguments="x:String">
-            <x:String>System.Activities</x:String>
-            <x:String>System.Activities.Statements</x:String>
-            <x:String>System.Activities.Expressions</x:String>
-            <x:String>Microsoft.VisualBasic</x:String>
-            <x:String>Microsoft.VisualBasic.Activities</x:String>
-            <x:String>System</x:String>
-            <x:String>System.Collections</x:String>
-            <x:String>System.Collections.Generic</x:String>
-            <x:String>System.Globalization</x:String>
-            <x:String>System.Linq</x:String>
-            <x:String>Newtonsoft.Json</x:String>
-            <x:String>Newtonsoft.Json.Linq</x:String>
-            <x:String>UiPath.Core</x:String>
-            <x:String>UiPath.Core.Activities</x:String>
-            <x:String>UiPath.Activities.System.Jobs</x:String>
-        </sco:Collection>
-    </TextExpression.NamespacesForImplementation>
-    <TextExpression.ReferencesForImplementation>
-        <sco:Collection x:TypeArguments="AssemblyReference">
-            <AssemblyReference>System.Activities</AssemblyReference>
-            <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
-            <AssemblyReference>System.Private.CoreLib</AssemblyReference>
-            <AssemblyReference>mscorlib</AssemblyReference>
-            <AssemblyReference>System</AssemblyReference>
-            <AssemblyReference>System.Core</AssemblyReference>
-            <AssemblyReference>System.Linq</AssemblyReference>
-            <AssemblyReference>System.Collections</AssemblyReference>
-            <AssemblyReference>Newtonsoft.Json</AssemblyReference>
-            <AssemblyReference>UiPath.System.Activities</AssemblyReference>
-        </sco:Collection>
-    </TextExpression.ReferencesForImplementation>
-    <Sequence DisplayName="DecideItem: agentul decide un element" sap2010:Annotation.AnnotationText="Porneste agentul publicat pentru un element (Run Job) si ii citeste raspunsul. Nu verifica regulile, doar forma raspunsului: outcome text negol, reason_codes lista de texte, explanation text.&#xA;O incercare esueaza cand jobul se termina cu eroare (Faulted, timeout) sau raspunsul nu are forma ceruta. Atunci se reincearca o data: inca o rulare a agentului, ~0,2% din creditele lunii. Dupa doua esecuri out_Ok = False si iesirile sunt goale.&#xA;Fiecare problema apare in log ca Warn." sap2010:WorkflowViewState.IdRef="Sequence_1">
-        <Sequence.Variables>
-            <Variable x:TypeArguments="x:String" Name="factsJson" />
-            <Variable x:TypeArguments="x:Int32" Name="attempt" Default="0" />
-            <Variable x:TypeArguments="x:Boolean" Name="ok" Default="False" />
-            <Variable x:TypeArguments="x:Boolean" Name="attemptOk" Default="False" />
-            <Variable x:TypeArguments="uca:OrchestratorJob" Name="jobData" />
-            <Variable x:TypeArguments="x:String" Name="raw" Default="" />
-            <Variable x:TypeArguments="jn:JObject" Name="answer" />
-            <Variable x:TypeArguments="s:DateTime" Name="callStartedAt" />
-        </Sequence.Variables>
-        <If DisplayName="Proces, folder si fapte date?" sap2010:WorkflowViewState.IdRef="If_1">
-            <If.Condition>
-                <InArgument x:TypeArguments="x:Boolean">[String.IsNullOrWhiteSpace(in_ProcessName) OrElse String.IsNullOrWhiteSpace(in_FolderPath) OrElse String.IsNullOrWhiteSpace(in_FactsJson)]</InArgument>
-            </If.Condition>
+<Activity mc:Ignorable="sap sap2010" x:Class="DecideItem" this:DecideItem.in_TimeoutMs="120000" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:njl="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:this="clr-namespace:" xmlns:uasj="clr-namespace:UiPath.Activities.System.Jobs;assembly=UiPath.System.Activities" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_ProcessName" Type="InArgument(x:String)" />
+    <x:Property Name="in_FolderPath" Type="InArgument(x:String)" />
+    <x:Property Name="in_FactsJson" Type="InArgument(x:String)" />
+    <x:Property Name="in_TimeoutMs" Type="InArgument(x:Int32)" />
+    <x:Property Name="out_Ok" Type="OutArgument(x:Boolean)" />
+    <x:Property Name="out_Outcome" Type="OutArgument(x:String)" />
+    <x:Property Name="out_ReasonCodes" Type="OutArgument(njl:JArray)" />
+    <x:Property Name="out_Explanation" Type="OutArgument(x:String)" />
+    <x:Property Name="out_RawOutput" Type="OutArgument(x:String)" />
+  </x:Members>
+  <VisualBasic.Settings>
+    <x:Null />
+  </VisualBasic.Settings>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>Microsoft.VisualBasic</x:String>
+      <x:String>Microsoft.VisualBasic.Activities</x:String>
+      <x:String>Newtonsoft.Json</x:String>
+      <x:String>Newtonsoft.Json.Linq</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Activities</x:String>
+      <x:String>System.Activities.Expressions</x:String>
+      <x:String>System.Activities.Statements</x:String>
+      <x:String>System.Collections</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Globalization</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Activities.System.Jobs</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>GlobalConstantsNamespace</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>mscorlib</AssemblyReference>
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Core</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence sap2010:Annotation.AnnotationText="Porneste agentul publicat pentru un element (Run Job) si ii citeste raspunsul. Nu verifica regulile, doar forma raspunsului: outcome text negol, reason_codes lista de texte, explanation text.&#xA;O incercare esueaza cand jobul se termina cu eroare (Faulted, timeout) sau raspunsul nu are forma ceruta. Atunci se reincearca o data: inca o rulare a agentului, ~0,2% din creditele lunii. Dupa doua esecuri out_Ok = False si iesirile sunt goale.&#xA;Fiecare problema apare in log ca Warn." DisplayName="DecideItem: agentul decide un element" sap:VirtualizedContainerService.HintSize="803.4000000000001,1388.8" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="x:String" Name="factsJson" />
+      <Variable x:TypeArguments="x:Int32" Default="0" Name="attempt" />
+      <Variable x:TypeArguments="x:Boolean" Default="False" Name="ok" />
+      <Variable x:TypeArguments="x:Boolean" Default="False" Name="attemptOk" />
+      <Variable x:TypeArguments="ui:OrchestratorJob" Name="jobData" />
+      <Variable x:TypeArguments="x:String" Name="raw">
+        <Variable.Default>
+          <Literal x:TypeArguments="x:String" Value="" />
+        </Variable.Default>
+      </Variable>
+      <Variable x:TypeArguments="njl:JObject" Name="answer" />
+      <Variable x:TypeArguments="s:DateTime" Name="callStartedAt" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <If Condition="[String.IsNullOrWhiteSpace(in_ProcessName) OrElse String.IsNullOrWhiteSpace(in_FolderPath) OrElse String.IsNullOrWhiteSpace(in_FactsJson)]" DisplayName="Proces, folder si fapte date?" sap:VirtualizedContainerService.HintSize="710.4,137.6" sap2010:WorkflowViewState.IdRef="If_1">
+      <If.Then>
+        <Sequence DisplayName="Then" sap:VirtualizedContainerService.HintSize="680,72" sap2010:WorkflowViewState.IdRef="Sequence_2">
+          <sap:WorkflowViewStateService.ViewState>
+            <scg:Dictionary x:TypeArguments="x:String, x:Object">
+              <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+            </scg:Dictionary>
+          </sap:WorkflowViewStateService.ViewState>
+          <Throw DisplayName="Opresc robotul: lipseste un argument" Exception="[New ArgumentException(&quot;DecideItem: in_ProcessName, in_FolderPath si in_FactsJson sunt obligatorii (README).&quot;)]" sap:VirtualizedContainerService.HintSize="649.6,48" sap2010:WorkflowViewState.IdRef="Throw_1">
+            <sap:WorkflowViewStateService.ViewState>
+              <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+              </scg:Dictionary>
+            </sap:WorkflowViewStateService.ViewState>
+          </Throw>
+        </Sequence>
+      </If.Then>
+    </If>
+    <Assign sap2010:Annotation.AnnotationText="Un text din fapte care contine &lt;/facts&gt; nu poate inchide blocul de fapte din mesajul agentului." DisplayName="Faptele, cu &lt; si &gt; scrise \u003c si \u003e" sap:VirtualizedContainerService.HintSize="710.4,48" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[factsJson]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[in_FactsJson.Replace("&lt;", "\u003c").Replace("&gt;", "\u003e")]</InArgument>
+      </Assign.Value>
+      <sap:WorkflowViewStateService.ViewState>
+        <scg:Dictionary x:TypeArguments="x:String, x:Object">
+          <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+        </scg:Dictionary>
+      </sap:WorkflowViewStateService.ViewState>
+    </Assign>
+    <ui:InterruptibleWhile CurrentIndex="{x:Null}" Condition="[Not ok AndAlso attempt &lt; 2]" DisplayName="Cel mult doua incercari" sap:VirtualizedContainerService.HintSize="710.4,788.8" sap2010:WorkflowViewState.IdRef="InterruptibleWhile_1">
+      <ui:InterruptibleWhile.Body>
+        <Sequence DisplayName="Body" sap:VirtualizedContainerService.HintSize="710.4,723.2" sap2010:WorkflowViewState.IdRef="Sequence_3">
+          <sap:WorkflowViewStateService.ViewState>
+            <scg:Dictionary x:TypeArguments="x:String, x:Object">
+              <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+            </scg:Dictionary>
+          </sap:WorkflowViewStateService.ViewState>
+          <Assign DisplayName="attempt + 1" sap:VirtualizedContainerService.HintSize="680,48" sap2010:WorkflowViewState.IdRef="Assign_2">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:Int32">[attempt]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:Int32">[attempt + 1]</InArgument>
+            </Assign.Value>
+            <sap:WorkflowViewStateService.ViewState>
+              <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+              </scg:Dictionary>
+            </sap:WorkflowViewStateService.ViewState>
+          </Assign>
+          <Assign DisplayName="Incercarea porneste ca reusita" sap:VirtualizedContainerService.HintSize="680,48" sap2010:WorkflowViewState.IdRef="Assign_3">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:Boolean">[attemptOk]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:Boolean">True</InArgument>
+            </Assign.Value>
+            <sap:WorkflowViewStateService.ViewState>
+              <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+              </scg:Dictionary>
+            </sap:WorkflowViewStateService.ViewState>
+          </Assign>
+          <Assign DisplayName="Fara job inca" sap:VirtualizedContainerService.HintSize="680,48" sap2010:WorkflowViewState.IdRef="Assign_4">
+            <Assign.To>
+              <OutArgument x:TypeArguments="ui:OrchestratorJob">[jobData]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="ui:OrchestratorJob">[Nothing]</InArgument>
+            </Assign.Value>
+            <sap:WorkflowViewStateService.ViewState>
+              <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+              </scg:Dictionary>
+            </sap:WorkflowViewStateService.ViewState>
+          </Assign>
+          <Assign DisplayName="Fara raspuns inca" sap:VirtualizedContainerService.HintSize="680,48" sap2010:WorkflowViewState.IdRef="Assign_5">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">[raw]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">[String.Empty]</InArgument>
+            </Assign.Value>
+            <sap:WorkflowViewStateService.ViewState>
+              <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+              </scg:Dictionary>
+            </sap:WorkflowViewStateService.ViewState>
+          </Assign>
+          <Assign DisplayName="Ora apelului" sap:VirtualizedContainerService.HintSize="680,48" sap2010:WorkflowViewState.IdRef="Assign_6">
+            <Assign.To>
+              <OutArgument x:TypeArguments="s:DateTime">[callStartedAt]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="s:DateTime">[DateTime.Now]</InArgument>
+            </Assign.Value>
+            <sap:WorkflowViewStateService.ViewState>
+              <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+              </scg:Dictionary>
+            </sap:WorkflowViewStateService.ViewState>
+          </Assign>
+          <TryCatch DisplayName="Porneste agentul si asteapta raspunsul" sap:VirtualizedContainerService.HintSize="680,296" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+            <TryCatch.Try>
+              <Sequence DisplayName="Try" sap2010:WorkflowViewState.IdRef="Sequence_4">
+                <uasj:RunJob DisplayName="Run Job: agentul, cu faptele elementului" FolderPath="[in_FolderPath]" sap2010:WorkflowViewState.IdRef="RunJob_1" Job="[jobData]" ProcessName="[in_ProcessName]" TimeoutMS="[in_TimeoutMs]">
+                  <uasj:RunJob.Arguments>
+                    <InArgument x:TypeArguments="x:String" x:Key="facts_json">[factsJson]</InArgument>
+                  </uasj:RunJob.Arguments>
+                </uasj:RunJob>
+                <Assign DisplayName="Raspunsul: OutputArguments, text JSON" sap2010:WorkflowViewState.IdRef="Assign_7">
+                  <Assign.To>
+                    <OutArgument x:TypeArguments="x:String">[raw]</OutArgument>
+                  </Assign.To>
+                  <Assign.Value>
+                    <InArgument x:TypeArguments="x:String">[If(jobData Is Nothing OrElse jobData.OutputArguments Is Nothing, String.Empty, jobData.OutputArguments)]</InArgument>
+                  </Assign.Value>
+                </Assign>
+              </Sequence>
+            </TryCatch.Try>
+            <TryCatch.Catches>
+              <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch`1_1">
+                <ActivityAction x:TypeArguments="s:Exception">
+                  <ActivityAction.Argument>
+                    <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
+                  </ActivityAction.Argument>
+                  <Sequence DisplayName="Catch: jobul a esuat" sap2010:WorkflowViewState.IdRef="Sequence_5">
+                    <ui:LogMessage DisplayName="Log: Run Job a esuat" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Warn" Message="[&quot;DecideItem, incercarea &quot; &amp; attempt.ToString() &amp; &quot;/2: Run Job a esuat: &quot; &amp; exception.GetType().Name &amp; &quot;: &quot; &amp; exception.Message]" />
+                    <Assign DisplayName="Esuat: Run Job" sap2010:WorkflowViewState.IdRef="Assign_8">
+                      <Assign.To>
+                        <OutArgument x:TypeArguments="x:Boolean">[attemptOk]</OutArgument>
+                      </Assign.To>
+                      <Assign.Value>
+                        <InArgument x:TypeArguments="x:Boolean">False</InArgument>
+                      </Assign.Value>
+                    </Assign>
+                  </Sequence>
+                </ActivityAction>
+              </Catch>
+            </TryCatch.Catches>
+          </TryCatch>
+          <If Condition="[attemptOk]" DisplayName="Jobul a raspuns?" sap2010:WorkflowViewState.IdRef="If_2">
             <If.Then>
-                <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_2">
-                    <Throw DisplayName="Opresc robotul: lipseste un argument" sap2010:WorkflowViewState.IdRef="Throw_1">
-                        <Throw.Exception>
-                            <InArgument x:TypeArguments="s:Exception">[New ArgumentException("DecideItem: in_ProcessName, in_FolderPath si in_FactsJson sunt obligatorii (README).")]</InArgument>
-                        </Throw.Exception>
-                    </Throw>
-                </Sequence>
+              <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_6">
+                <TryCatch DisplayName="Citeste raspunsul ca obiect JSON" sap2010:WorkflowViewState.IdRef="TryCatch_2">
+                  <TryCatch.Try>
+                    <Sequence DisplayName="Try" sap2010:WorkflowViewState.IdRef="Sequence_7">
+                      <Assign DisplayName="JObject.Parse(OutputArguments)" sap2010:WorkflowViewState.IdRef="Assign_9">
+                        <Assign.To>
+                          <OutArgument x:TypeArguments="njl:JObject">[answer]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                          <InArgument x:TypeArguments="njl:JObject">[JObject.Parse(raw)]</InArgument>
+                        </Assign.Value>
+                      </Assign>
+                    </Sequence>
+                  </TryCatch.Try>
+                  <TryCatch.Catches>
+                    <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch`1_2">
+                      <ActivityAction x:TypeArguments="s:Exception">
+                        <ActivityAction.Argument>
+                          <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
+                        </ActivityAction.Argument>
+                        <Sequence DisplayName="Catch: nu este JSON" sap2010:WorkflowViewState.IdRef="Sequence_8">
+                          <ui:LogMessage DisplayName="Log: raspunsul nu este JSON" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="Warn" Message="[&quot;DecideItem, incercarea &quot; &amp; attempt.ToString() &amp; &quot;/2: OutputArguments nu este un obiect JSON (&quot; &amp; exception.Message &amp; &quot;): &quot; &amp; If(raw.Length &gt; 500, raw.Substring(0, 500) &amp; &quot;...&quot;, raw)]" />
+                          <Assign DisplayName="Esuat: nu este JSON" sap2010:WorkflowViewState.IdRef="Assign_10">
+                            <Assign.To>
+                              <OutArgument x:TypeArguments="x:Boolean">[attemptOk]</OutArgument>
+                            </Assign.To>
+                            <Assign.Value>
+                              <InArgument x:TypeArguments="x:Boolean">False</InArgument>
+                            </Assign.Value>
+                          </Assign>
+                        </Sequence>
+                      </ActivityAction>
+                    </Catch>
+                  </TryCatch.Catches>
+                </TryCatch>
+              </Sequence>
             </If.Then>
-        </If>
-        <Assign DisplayName="Faptele, cu &lt; si &gt; scrise \u003c si \u003e" sap2010:Annotation.AnnotationText="Un text din fapte care contine &lt;/facts&gt; nu poate inchide blocul de fapte din mesajul agentului." sap2010:WorkflowViewState.IdRef="Assign_1">
-            <Assign.To>
-                <OutArgument x:TypeArguments="x:String">[factsJson]</OutArgument>
-            </Assign.To>
-            <Assign.Value>
-                <InArgument x:TypeArguments="x:String">[in_FactsJson.Replace("&lt;", "\u003c").Replace("&gt;", "\u003e")]</InArgument>
-            </Assign.Value>
-        </Assign>
-        <ui:InterruptibleWhile DisplayName="Cel mult doua incercari" sap2010:WorkflowViewState.IdRef="InterruptibleWhile_1">
-            <ui:InterruptibleWhile.Condition>
-                <VisualBasicValue x:TypeArguments="x:Boolean" ExpressionText="Not ok AndAlso attempt &lt; 2" />
-            </ui:InterruptibleWhile.Condition>
-            <ui:InterruptibleWhile.Body>
-                <Sequence DisplayName="Body" sap2010:WorkflowViewState.IdRef="Sequence_3">
-                    <Assign DisplayName="attempt + 1" sap2010:WorkflowViewState.IdRef="Assign_2">
-                        <Assign.To>
-                            <OutArgument x:TypeArguments="x:Int32">[attempt]</OutArgument>
-                        </Assign.To>
-                        <Assign.Value>
-                            <InArgument x:TypeArguments="x:Int32">[attempt + 1]</InArgument>
-                        </Assign.Value>
-                    </Assign>
-                    <Assign DisplayName="Incercarea porneste ca reusita" sap2010:WorkflowViewState.IdRef="Assign_3">
-                        <Assign.To>
-                            <OutArgument x:TypeArguments="x:Boolean">[attemptOk]</OutArgument>
-                        </Assign.To>
-                        <Assign.Value>
-                            <InArgument x:TypeArguments="x:Boolean">True</InArgument>
-                        </Assign.Value>
-                    </Assign>
-                    <Assign DisplayName="Fara job inca" sap2010:WorkflowViewState.IdRef="Assign_4">
-                        <Assign.To>
-                            <OutArgument x:TypeArguments="uca:OrchestratorJob">[jobData]</OutArgument>
-                        </Assign.To>
-                        <Assign.Value>
-                            <InArgument x:TypeArguments="uca:OrchestratorJob">[Nothing]</InArgument>
-                        </Assign.Value>
-                    </Assign>
-                    <Assign DisplayName="Fara raspuns inca" sap2010:WorkflowViewState.IdRef="Assign_5">
-                        <Assign.To>
-                            <OutArgument x:TypeArguments="x:String">[raw]</OutArgument>
-                        </Assign.To>
-                        <Assign.Value>
-                            <InArgument x:TypeArguments="x:String">[String.Empty]</InArgument>
-                        </Assign.Value>
-                    </Assign>
-                    <Assign DisplayName="Ora apelului" sap2010:WorkflowViewState.IdRef="Assign_6">
-                        <Assign.To>
-                            <OutArgument x:TypeArguments="s:DateTime">[callStartedAt]</OutArgument>
-                        </Assign.To>
-                        <Assign.Value>
-                            <InArgument x:TypeArguments="s:DateTime">[DateTime.Now]</InArgument>
-                        </Assign.Value>
-                    </Assign>
-                    <TryCatch DisplayName="Porneste agentul si asteapta raspunsul" sap2010:WorkflowViewState.IdRef="TryCatch_1">
-                        <TryCatch.Try>
-                            <Sequence DisplayName="Try" sap2010:WorkflowViewState.IdRef="Sequence_4">
-                                <uasj:RunJob DisplayName="Run Job: agentul, cu faptele elementului" ProcessName="[in_ProcessName]" FolderPath="[in_FolderPath]" ExecutionMode="Busy" TimeoutMS="[in_TimeoutMs]" FailWhenFaulted="True" Job="[jobData]" sap2010:WorkflowViewState.IdRef="RunJob_1">
-                                    <uasj:RunJob.Arguments>
-                                        <scg:Dictionary x:TypeArguments="x:String, Argument">
-                                            <InArgument x:TypeArguments="x:String" x:Key="facts_json">[factsJson]</InArgument>
-                                        </scg:Dictionary>
-                                    </uasj:RunJob.Arguments>
-                                </uasj:RunJob>
-                                <Assign DisplayName="Raspunsul: OutputArguments, text JSON" sap2010:WorkflowViewState.IdRef="Assign_7">
-                                    <Assign.To>
-                                        <OutArgument x:TypeArguments="x:String">[raw]</OutArgument>
-                                    </Assign.To>
-                                    <Assign.Value>
-                                        <InArgument x:TypeArguments="x:String">[If(jobData Is Nothing OrElse jobData.OutputArguments Is Nothing, String.Empty, jobData.OutputArguments)]</InArgument>
-                                    </Assign.Value>
-                                </Assign>
-                            </Sequence>
-                        </TryCatch.Try>
-                        <TryCatch.Catches>
-                            <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch`1_1">
-                                <ActivityAction x:TypeArguments="s:Exception">
-                                    <ActivityAction.Argument>
-                                        <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
-                                    </ActivityAction.Argument>
-                                    <Sequence DisplayName="Catch: jobul a esuat" sap2010:WorkflowViewState.IdRef="Sequence_5">
-                                        <ui:LogMessage Level="Warn" DisplayName="Log: Run Job a esuat" sap2010:WorkflowViewState.IdRef="LogMessage_1">
-                                            <ui:LogMessage.Message>
-                                                <InArgument x:TypeArguments="x:Object">["DecideItem, incercarea " &amp; attempt.ToString() &amp; "/2: Run Job a esuat: " &amp; exception.GetType().Name &amp; ": " &amp; exception.Message]</InArgument>
-                                            </ui:LogMessage.Message>
-                                        </ui:LogMessage>
-                                        <Assign DisplayName="Esuat: Run Job" sap2010:WorkflowViewState.IdRef="Assign_8">
-                                            <Assign.To>
-                                                <OutArgument x:TypeArguments="x:Boolean">[attemptOk]</OutArgument>
-                                            </Assign.To>
-                                            <Assign.Value>
-                                                <InArgument x:TypeArguments="x:Boolean">False</InArgument>
-                                            </Assign.Value>
-                                        </Assign>
-                                    </Sequence>
-                                </ActivityAction>
-                            </Catch>
-                        </TryCatch.Catches>
-                    </TryCatch>
-                    <If DisplayName="Jobul a raspuns?" sap2010:WorkflowViewState.IdRef="If_2">
-                        <If.Condition>
-                            <InArgument x:TypeArguments="x:Boolean">[attemptOk]</InArgument>
-                        </If.Condition>
-                        <If.Then>
-                            <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_6">
-                                <TryCatch DisplayName="Citeste raspunsul ca obiect JSON" sap2010:WorkflowViewState.IdRef="TryCatch_2">
-                                    <TryCatch.Try>
-                                        <Sequence DisplayName="Try" sap2010:WorkflowViewState.IdRef="Sequence_7">
-                                            <Assign DisplayName="JObject.Parse(OutputArguments)" sap2010:WorkflowViewState.IdRef="Assign_9">
-                                                <Assign.To>
-                                                    <OutArgument x:TypeArguments="jn:JObject">[answer]</OutArgument>
-                                                </Assign.To>
-                                                <Assign.Value>
-                                                    <InArgument x:TypeArguments="jn:JObject">[JObject.Parse(raw)]</InArgument>
-                                                </Assign.Value>
-                                            </Assign>
-                                        </Sequence>
-                                    </TryCatch.Try>
-                                    <TryCatch.Catches>
-                                        <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch`1_2">
-                                            <ActivityAction x:TypeArguments="s:Exception">
-                                                <ActivityAction.Argument>
-                                                    <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
-                                                </ActivityAction.Argument>
-                                                <Sequence DisplayName="Catch: nu este JSON" sap2010:WorkflowViewState.IdRef="Sequence_8">
-                                                    <ui:LogMessage Level="Warn" DisplayName="Log: raspunsul nu este JSON" sap2010:WorkflowViewState.IdRef="LogMessage_2">
-                                                        <ui:LogMessage.Message>
-                                                            <InArgument x:TypeArguments="x:Object">["DecideItem, incercarea " &amp; attempt.ToString() &amp; "/2: OutputArguments nu este un obiect JSON (" &amp; exception.Message &amp; "): " &amp; If(raw.Length &gt; 500, raw.Substring(0, 500) &amp; "...", raw)]</InArgument>
-                                                        </ui:LogMessage.Message>
-                                                    </ui:LogMessage>
-                                                    <Assign DisplayName="Esuat: nu este JSON" sap2010:WorkflowViewState.IdRef="Assign_10">
-                                                        <Assign.To>
-                                                            <OutArgument x:TypeArguments="x:Boolean">[attemptOk]</OutArgument>
-                                                        </Assign.To>
-                                                        <Assign.Value>
-                                                            <InArgument x:TypeArguments="x:Boolean">False</InArgument>
-                                                        </Assign.Value>
-                                                    </Assign>
-                                                </Sequence>
-                                            </ActivityAction>
-                                        </Catch>
-                                    </TryCatch.Catches>
-                                </TryCatch>
-                            </Sequence>
-                        </If.Then>
-                    </If>
-                    <If DisplayName="Raspunsul se poate verifica?" sap2010:WorkflowViewState.IdRef="If_3">
-                        <If.Condition>
-                            <InArgument x:TypeArguments="x:Boolean">[attemptOk]</InArgument>
-                        </If.Condition>
-                        <If.Then>
-                            <Sequence DisplayName="Forma raspunsului" sap2010:WorkflowViewState.IdRef="Sequence_9">
-                                <If DisplayName="outcome: text negol?" sap2010:WorkflowViewState.IdRef="If_4">
-                                    <If.Condition>
-                                        <InArgument x:TypeArguments="x:Boolean">[answer("outcome") Is Nothing OrElse answer("outcome").Type &lt;&gt; JTokenType.String OrElse String.IsNullOrWhiteSpace(answer.Value(Of String)("outcome"))]</InArgument>
-                                    </If.Condition>
-                                    <If.Then>
-                                        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_10">
-                                            <ui:LogMessage Level="Warn" DisplayName="Log: outcome gresit" sap2010:WorkflowViewState.IdRef="LogMessage_3">
-                                                <ui:LogMessage.Message>
-                                                    <InArgument x:TypeArguments="x:Object">["DecideItem, incercarea " &amp; attempt.ToString() &amp; "/2: outcome lipseste, nu este text sau este gol: " &amp; If(answer("outcome") Is Nothing, "(lipseste)", answer("outcome").ToString(Formatting.None))]</InArgument>
-                                                </ui:LogMessage.Message>
-                                            </ui:LogMessage>
-                                            <Assign DisplayName="Esuat: outcome" sap2010:WorkflowViewState.IdRef="Assign_11">
-                                                <Assign.To>
-                                                    <OutArgument x:TypeArguments="x:Boolean">[attemptOk]</OutArgument>
-                                                </Assign.To>
-                                                <Assign.Value>
-                                                    <InArgument x:TypeArguments="x:Boolean">False</InArgument>
-                                                </Assign.Value>
-                                            </Assign>
-                                        </Sequence>
-                                    </If.Then>
-                                </If>
-                                <If DisplayName="reason_codes: lista de texte?" sap2010:WorkflowViewState.IdRef="If_5">
-                                    <If.Condition>
-                                        <InArgument x:TypeArguments="x:Boolean">[answer("reason_codes") Is Nothing OrElse answer("reason_codes").Type &lt;&gt; JTokenType.Array OrElse answer("reason_codes").Any(Function(c) c.Type &lt;&gt; JTokenType.String)]</InArgument>
-                                    </If.Condition>
-                                    <If.Then>
-                                        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_11">
-                                            <ui:LogMessage Level="Warn" DisplayName="Log: reason_codes gresit" sap2010:WorkflowViewState.IdRef="LogMessage_4">
-                                                <ui:LogMessage.Message>
-                                                    <InArgument x:TypeArguments="x:Object">["DecideItem, incercarea " &amp; attempt.ToString() &amp; "/2: reason_codes lipseste sau nu este o lista de texte: " &amp; If(answer("reason_codes") Is Nothing, "(lipseste)", answer("reason_codes").ToString(Formatting.None))]</InArgument>
-                                                </ui:LogMessage.Message>
-                                            </ui:LogMessage>
-                                            <Assign DisplayName="Esuat: reason_codes" sap2010:WorkflowViewState.IdRef="Assign_12">
-                                                <Assign.To>
-                                                    <OutArgument x:TypeArguments="x:Boolean">[attemptOk]</OutArgument>
-                                                </Assign.To>
-                                                <Assign.Value>
-                                                    <InArgument x:TypeArguments="x:Boolean">False</InArgument>
-                                                </Assign.Value>
-                                            </Assign>
-                                        </Sequence>
-                                    </If.Then>
-                                </If>
-                                <If DisplayName="explanation: text?" sap2010:WorkflowViewState.IdRef="If_6">
-                                    <If.Condition>
-                                        <InArgument x:TypeArguments="x:Boolean">[answer("explanation") Is Nothing OrElse answer("explanation").Type &lt;&gt; JTokenType.String]</InArgument>
-                                    </If.Condition>
-                                    <If.Then>
-                                        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_12">
-                                            <ui:LogMessage Level="Warn" DisplayName="Log: explanation gresit" sap2010:WorkflowViewState.IdRef="LogMessage_5">
-                                                <ui:LogMessage.Message>
-                                                    <InArgument x:TypeArguments="x:Object">["DecideItem, incercarea " &amp; attempt.ToString() &amp; "/2: explanation lipseste sau nu este text: " &amp; If(answer("explanation") Is Nothing, "(lipseste)", answer("explanation").ToString(Formatting.None))]</InArgument>
-                                                </ui:LogMessage.Message>
-                                            </ui:LogMessage>
-                                            <Assign DisplayName="Esuat: explanation" sap2010:WorkflowViewState.IdRef="Assign_13">
-                                                <Assign.To>
-                                                    <OutArgument x:TypeArguments="x:Boolean">[attemptOk]</OutArgument>
-                                                </Assign.To>
-                                                <Assign.Value>
-                                                    <InArgument x:TypeArguments="x:Boolean">False</InArgument>
-                                                </Assign.Value>
-                                            </Assign>
-                                        </Sequence>
-                                    </If.Then>
-                                </If>
-                            </Sequence>
-                        </If.Then>
-                    </If>
-                    <If DisplayName="Incercarea a reusit?" sap2010:WorkflowViewState.IdRef="If_7">
-                        <If.Condition>
-                            <InArgument x:TypeArguments="x:Boolean">[attemptOk]</InArgument>
-                        </If.Condition>
-                        <If.Then>
-                            <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_13">
-                                <Assign DisplayName="Gata: raspuns bun" sap2010:WorkflowViewState.IdRef="Assign_14">
-                                    <Assign.To>
-                                        <OutArgument x:TypeArguments="x:Boolean">[ok]</OutArgument>
-                                    </Assign.To>
-                                    <Assign.Value>
-                                        <InArgument x:TypeArguments="x:Boolean">True</InArgument>
-                                    </Assign.Value>
-                                </Assign>
-                                <ui:LogMessage Level="Info" DisplayName="Log: raspuns primit" sap2010:WorkflowViewState.IdRef="LogMessage_6">
-                                    <ui:LogMessage.Message>
-                                        <InArgument x:TypeArguments="x:Object">["DecideItem: raspuns la incercarea " &amp; attempt.ToString() &amp; "/2 in " &amp; (DateTime.Now - callStartedAt).TotalSeconds.ToString("F1", CultureInfo.InvariantCulture) &amp; " s (job " &amp; If(jobData Is Nothing, "?", jobData.Key.ToString()) &amp; ")"]</InArgument>
-                                    </ui:LogMessage.Message>
-                                </ui:LogMessage>
-                            </Sequence>
-                        </If.Then>
-                    </If>
-                </Sequence>
-            </ui:InterruptibleWhile.Body>
-        </ui:InterruptibleWhile>
-        <If DisplayName="Doua incercari esuate?" sap2010:WorkflowViewState.IdRef="If_8">
-            <If.Condition>
-                <InArgument x:TypeArguments="x:Boolean">[Not ok]</InArgument>
-            </If.Condition>
+          </If>
+          <If Condition="[attemptOk]" DisplayName="Raspunsul se poate verifica?" sap2010:WorkflowViewState.IdRef="If_3">
             <If.Then>
-                <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_14">
-                    <ui:LogMessage Level="Warn" DisplayName="Log: fara raspuns valid" sap2010:WorkflowViewState.IdRef="LogMessage_7">
-                        <ui:LogMessage.Message>
-                            <InArgument x:TypeArguments="x:Object">["DecideItem: niciun raspuns valid dupa 2 incercari (out_Ok = False); folositi fallback-ul."]</InArgument>
-                        </ui:LogMessage.Message>
-                    </ui:LogMessage>
-                </Sequence>
+              <Sequence DisplayName="Forma raspunsului" sap2010:WorkflowViewState.IdRef="Sequence_9">
+                <If Condition="[answer(&quot;outcome&quot;) Is Nothing OrElse answer(&quot;outcome&quot;).Type &lt;&gt; JTokenType.String OrElse String.IsNullOrWhiteSpace(answer.Value(Of String)(&quot;outcome&quot;))]" DisplayName="outcome: text negol?" sap2010:WorkflowViewState.IdRef="If_4">
+                  <If.Then>
+                    <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_10">
+                      <ui:LogMessage DisplayName="Log: outcome gresit" sap2010:WorkflowViewState.IdRef="LogMessage_3" Level="Warn" Message="[&quot;DecideItem, incercarea &quot; &amp; attempt.ToString() &amp; &quot;/2: outcome lipseste, nu este text sau este gol: &quot; &amp; If(answer(&quot;outcome&quot;) Is Nothing, &quot;(lipseste)&quot;, answer(&quot;outcome&quot;).ToString(Formatting.None))]" />
+                      <Assign DisplayName="Esuat: outcome" sap2010:WorkflowViewState.IdRef="Assign_11">
+                        <Assign.To>
+                          <OutArgument x:TypeArguments="x:Boolean">[attemptOk]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                          <InArgument x:TypeArguments="x:Boolean">False</InArgument>
+                        </Assign.Value>
+                      </Assign>
+                    </Sequence>
+                  </If.Then>
+                </If>
+                <If Condition="[answer(&quot;reason_codes&quot;) Is Nothing OrElse answer(&quot;reason_codes&quot;).Type &lt;&gt; JTokenType.Array OrElse answer(&quot;reason_codes&quot;).Any(Function(c) c.Type &lt;&gt; JTokenType.String)]" DisplayName="reason_codes: lista de texte?" sap2010:WorkflowViewState.IdRef="If_5">
+                  <If.Then>
+                    <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_11">
+                      <ui:LogMessage DisplayName="Log: reason_codes gresit" sap2010:WorkflowViewState.IdRef="LogMessage_4" Level="Warn" Message="[&quot;DecideItem, incercarea &quot; &amp; attempt.ToString() &amp; &quot;/2: reason_codes lipseste sau nu este o lista de texte: &quot; &amp; If(answer(&quot;reason_codes&quot;) Is Nothing, &quot;(lipseste)&quot;, answer(&quot;reason_codes&quot;).ToString(Formatting.None))]" />
+                      <Assign DisplayName="Esuat: reason_codes" sap2010:WorkflowViewState.IdRef="Assign_12">
+                        <Assign.To>
+                          <OutArgument x:TypeArguments="x:Boolean">[attemptOk]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                          <InArgument x:TypeArguments="x:Boolean">False</InArgument>
+                        </Assign.Value>
+                      </Assign>
+                    </Sequence>
+                  </If.Then>
+                </If>
+                <If Condition="[answer(&quot;explanation&quot;) Is Nothing OrElse answer(&quot;explanation&quot;).Type &lt;&gt; JTokenType.String]" DisplayName="explanation: text?" sap2010:WorkflowViewState.IdRef="If_6">
+                  <If.Then>
+                    <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_12">
+                      <ui:LogMessage DisplayName="Log: explanation gresit" sap2010:WorkflowViewState.IdRef="LogMessage_5" Level="Warn" Message="[&quot;DecideItem, incercarea &quot; &amp; attempt.ToString() &amp; &quot;/2: explanation lipseste sau nu este text: &quot; &amp; If(answer(&quot;explanation&quot;) Is Nothing, &quot;(lipseste)&quot;, answer(&quot;explanation&quot;).ToString(Formatting.None))]" />
+                      <Assign DisplayName="Esuat: explanation" sap2010:WorkflowViewState.IdRef="Assign_13">
+                        <Assign.To>
+                          <OutArgument x:TypeArguments="x:Boolean">[attemptOk]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                          <InArgument x:TypeArguments="x:Boolean">False</InArgument>
+                        </Assign.Value>
+                      </Assign>
+                    </Sequence>
+                  </If.Then>
+                </If>
+              </Sequence>
             </If.Then>
-        </If>
-        <Assign DisplayName="out_Ok" sap2010:WorkflowViewState.IdRef="Assign_15">
-            <Assign.To>
-                <OutArgument x:TypeArguments="x:Boolean">[out_Ok]</OutArgument>
-            </Assign.To>
-            <Assign.Value>
-                <InArgument x:TypeArguments="x:Boolean">[ok]</InArgument>
-            </Assign.Value>
-        </Assign>
-        <Assign DisplayName="out_Outcome" sap2010:WorkflowViewState.IdRef="Assign_16">
-            <Assign.To>
-                <OutArgument x:TypeArguments="x:String">[out_Outcome]</OutArgument>
-            </Assign.To>
-            <Assign.Value>
-                <InArgument x:TypeArguments="x:String">[If(ok, answer.Value(Of String)("outcome"), String.Empty)]</InArgument>
-            </Assign.Value>
-        </Assign>
-        <Assign DisplayName="out_ReasonCodes" sap2010:WorkflowViewState.IdRef="Assign_17">
-            <Assign.To>
-                <OutArgument x:TypeArguments="jn:JArray">[out_ReasonCodes]</OutArgument>
-            </Assign.To>
-            <Assign.Value>
-                <InArgument x:TypeArguments="jn:JArray">[If(ok, CType(answer("reason_codes"), JArray), New JArray())]</InArgument>
-            </Assign.Value>
-        </Assign>
-        <Assign DisplayName="out_Explanation" sap2010:WorkflowViewState.IdRef="Assign_18">
-            <Assign.To>
-                <OutArgument x:TypeArguments="x:String">[out_Explanation]</OutArgument>
-            </Assign.To>
-            <Assign.Value>
-                <InArgument x:TypeArguments="x:String">[If(ok, answer.Value(Of String)("explanation"), String.Empty)]</InArgument>
-            </Assign.Value>
-        </Assign>
-        <Assign DisplayName="out_RawOutput: raspunsul brut al ultimei incercari" sap2010:WorkflowViewState.IdRef="Assign_19">
-            <Assign.To>
-                <OutArgument x:TypeArguments="x:String">[out_RawOutput]</OutArgument>
-            </Assign.To>
-            <Assign.Value>
-                <InArgument x:TypeArguments="x:String">[raw]</InArgument>
-            </Assign.Value>
-        </Assign>
-    </Sequence>
+          </If>
+          <If Condition="[attemptOk]" DisplayName="Incercarea a reusit?" sap2010:WorkflowViewState.IdRef="If_7">
+            <If.Then>
+              <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_13">
+                <Assign DisplayName="Gata: raspuns bun" sap2010:WorkflowViewState.IdRef="Assign_14">
+                  <Assign.To>
+                    <OutArgument x:TypeArguments="x:Boolean">[ok]</OutArgument>
+                  </Assign.To>
+                  <Assign.Value>
+                    <InArgument x:TypeArguments="x:Boolean">True</InArgument>
+                  </Assign.Value>
+                </Assign>
+                <ui:LogMessage DisplayName="Log: raspuns primit" sap2010:WorkflowViewState.IdRef="LogMessage_6" Level="Info" Message="[&quot;DecideItem: raspuns la incercarea &quot; &amp; attempt.ToString() &amp; &quot;/2 in &quot; &amp; (DateTime.Now - callStartedAt).TotalSeconds.ToString(&quot;F1&quot;, CultureInfo.InvariantCulture) &amp; &quot; s (job &quot; &amp; If(jobData Is Nothing, &quot;?&quot;, jobData.Key.ToString()) &amp; &quot;)&quot;]" />
+              </Sequence>
+            </If.Then>
+          </If>
+        </Sequence>
+      </ui:InterruptibleWhile.Body>
+    </ui:InterruptibleWhile>
+    <If Condition="[Not ok]" DisplayName="Doua incercari esuate?" sap:VirtualizedContainerService.HintSize="710.4,144" sap2010:WorkflowViewState.IdRef="If_8">
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_14">
+          <ui:LogMessage DisplayName="Log: fara raspuns valid" sap2010:WorkflowViewState.IdRef="LogMessage_7" Level="Warn" Message="[&quot;DecideItem: niciun raspuns valid dupa 2 incercari (out_Ok = False); folositi fallback-ul.&quot;]" />
+        </Sequence>
+      </If.Then>
+    </If>
+    <Assign DisplayName="out_Ok" sap:VirtualizedContainerService.HintSize="710.4,48" sap2010:WorkflowViewState.IdRef="Assign_15">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Boolean">[out_Ok]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Boolean">[ok]</InArgument>
+      </Assign.Value>
+      <sap:WorkflowViewStateService.ViewState>
+        <scg:Dictionary x:TypeArguments="x:String, x:Object">
+          <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+        </scg:Dictionary>
+      </sap:WorkflowViewStateService.ViewState>
+    </Assign>
+    <Assign DisplayName="out_Outcome" sap:VirtualizedContainerService.HintSize="710.4,48" sap2010:WorkflowViewState.IdRef="Assign_16">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[out_Outcome]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[If(ok, answer.Value(Of String)("outcome"), String.Empty)]</InArgument>
+      </Assign.Value>
+      <sap:WorkflowViewStateService.ViewState>
+        <scg:Dictionary x:TypeArguments="x:String, x:Object">
+          <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+        </scg:Dictionary>
+      </sap:WorkflowViewStateService.ViewState>
+    </Assign>
+    <Assign DisplayName="out_ReasonCodes" sap:VirtualizedContainerService.HintSize="710.4,48" sap2010:WorkflowViewState.IdRef="Assign_17">
+      <Assign.To>
+        <OutArgument x:TypeArguments="njl:JArray">[out_ReasonCodes]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="njl:JArray">[If(ok, CType(answer("reason_codes"), JArray), New JArray())]</InArgument>
+      </Assign.Value>
+      <sap:WorkflowViewStateService.ViewState>
+        <scg:Dictionary x:TypeArguments="x:String, x:Object">
+          <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+        </scg:Dictionary>
+      </sap:WorkflowViewStateService.ViewState>
+    </Assign>
+    <Assign DisplayName="out_Explanation" sap:VirtualizedContainerService.HintSize="710.4,48" sap2010:WorkflowViewState.IdRef="Assign_18">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[out_Explanation]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[If(ok, answer.Value(Of String)("explanation"), String.Empty)]</InArgument>
+      </Assign.Value>
+      <sap:WorkflowViewStateService.ViewState>
+        <scg:Dictionary x:TypeArguments="x:String, x:Object">
+          <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+        </scg:Dictionary>
+      </sap:WorkflowViewStateService.ViewState>
+    </Assign>
+    <Assign DisplayName="out_RawOutput: raspunsul brut al ultimei incercari" sap2010:WorkflowViewState.IdRef="Assign_19">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">[out_RawOutput]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">[raw]</InArgument>
+      </Assign.Value>
+    </Assign>
+  </Sequence>
 </Activity>
