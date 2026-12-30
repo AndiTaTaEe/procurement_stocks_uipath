@@ -69,14 +69,15 @@
       <AssemblyReference>UiPath.Workflow</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
-  <Sequence DisplayName="Main" sap:VirtualizedContainerService.HintSize="803.4000000000001,737.6" sap2010:WorkflowViewState.IdRef="Sequence_1">
+  <Sequence DisplayName="Main" sap:VirtualizedContainerService.HintSize="803.4000000000001,779.2" sap2010:WorkflowViewState.IdRef="Sequence_1">
     <Sequence.Variables>
-      <Variable x:TypeArguments="njl:JObject" Name="testBestOffer" />
-      <Variable x:TypeArguments="x:String" Name="testFactsJson" />
-      <Variable x:TypeArguments="njl:JArray" Name="testOffers" />
-      <Variable x:TypeArguments="njl:JToken" Name="testOffersToken" />
-      <Variable x:TypeArguments="x:String" Name="testSku" />
-      <Variable x:TypeArguments="njl:JObject" Name="testItem" />
+      <Variable x:TypeArguments="x:Boolean" Name="cacheHit" />
+      <Variable x:TypeArguments="njl:JObject" Name="cacheEntry" />
+      <Variable x:TypeArguments="x:String" Name="cachePath" />
+      <Variable x:TypeArguments="scg:Dictionary(x:String, x:String)" Name="createdPoNumbers" />
+      <Variable x:TypeArguments="scg:Dictionary(x:String, scg:List(njl:JObject))" Name="poLinesBySupplier" />
+      <Variable x:TypeArguments="scg:Dictionary(x:String, njl:JObject)" Name="decisionsBySku" />
+      <Variable x:TypeArguments="x:String" Name="runId" />
       <Variable x:TypeArguments="scg:Dictionary(x:String, x:Decimal)" Name="spentByCostCenter" />
       <Variable x:TypeArguments="njl:JArray" Name="purchaseOrders" />
       <Variable x:TypeArguments="njl:JArray" Name="fxRates" />
@@ -92,7 +93,6 @@
       <Variable x:TypeArguments="s:DateTime" Name="businessDay" />
       <Variable x:TypeArguments="x:String" Default="DecideItem" Name="agentProcess" />
       <Variable x:TypeArguments="x:String" Default="andi.cilichidreanu@stud.acs.upb.ro's workspace/SablonAgentv1.0.1" Name="agentFolder" />
-      <Variable x:TypeArguments="x:Boolean" Default="[False]" Name="runAgentExample" />
       <Variable x:TypeArguments="njl:JArray" Name="items" />
       <Variable x:TypeArguments="scg:Dictionary(x:String, njl:JObject)" Name="stockBySku" />
     </Sequence.Variables>
@@ -244,7 +244,7 @@
         <OutArgument x:TypeArguments="scg:Dictionary(x:String, njl:JObject)" x:Key="out_DemandBySku">[demandBySku]</OutArgument>
         <OutArgument x:TypeArguments="scg:Dictionary(x:String, njl:JObject)" x:Key="out_StockBySku">[stockBySku]</OutArgument>
         <OutArgument x:TypeArguments="njl:JArray" x:Key="out_Items">[items]</OutArgument>
-        <InArgument x:TypeArguments="x:String" x:Key="in_BaseUrl">[in_BaseUrl]</InArgument>
+        <InArgument x:TypeArguments="x:String" x:Key="in_BaseUrl">[baseUrl]</InArgument>
       </ui:InvokeWorkflowFile.Arguments>
       <sap:WorkflowViewStateService.ViewState>
         <scg:Dictionary x:TypeArguments="x:String, x:Object">
@@ -252,316 +252,12 @@
         </scg:Dictionary>
       </sap:WorkflowViewStateService.ViewState>
     </ui:InvokeWorkflowFile>
-    <ui:CommentOut DisplayName="Disabled Activities" sap:VirtualizedContainerService.HintSize="680,48" sap2010:WorkflowViewState.IdRef="CommentOut_1">
-      <ui:CommentOut.Body>
-        <Sequence DisplayName="Ignored activities" sap:VirtualizedContainerService.HintSize="710.4,449.6" sap2010:WorkflowViewState.IdRef="Sequence_9">
-          <sap:WorkflowViewStateService.ViewState>
-            <scg:Dictionary x:TypeArguments="x:String, x:Object">
-              <x:Boolean x:Key="IsExpanded">True</x:Boolean>
-            </scg:Dictionary>
-          </sap:WorkflowViewStateService.ViewState>
-          <Sequence DisplayName="[TEST] BuildItemFacts - to be deleted" sap:VirtualizedContainerService.HintSize="680,425.6" sap2010:WorkflowViewState.IdRef="Sequence_8">
-            <sap:WorkflowViewStateService.ViewState>
-              <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                <x:Boolean x:Key="IsExpanded">True</x:Boolean>
-              </scg:Dictionary>
-            </sap:WorkflowViewStateService.ViewState>
-            <Assign sap:VirtualizedContainerService.HintSize="649.6,48" sap2010:WorkflowViewState.IdRef="Assign_10">
-              <Assign.To>
-                <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:Decimal)">[spentByCostCenter]</OutArgument>
-              </Assign.To>
-              <Assign.Value>
-                <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Decimal)">[New Dictionary(Of String, Decimal)(StringComparer.Ordinal)]</InArgument>
-              </Assign.Value>
-              <sap:WorkflowViewStateService.ViewState>
-                <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                  <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                </scg:Dictionary>
-              </sap:WorkflowViewStateService.ViewState>
-            </Assign>
-            <Assign sap:VirtualizedContainerService.HintSize="649.6,48" sap2010:WorkflowViewState.IdRef="Assign_11">
-              <Assign.To>
-                <OutArgument x:TypeArguments="njl:JObject">[testItem]</OutArgument>
-              </Assign.To>
-              <Assign.Value>
-                <InArgument x:TypeArguments="njl:JObject">[CType(items(0), JObject)]</InArgument>
-              </Assign.Value>
-              <sap:WorkflowViewStateService.ViewState>
-                <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                  <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                </scg:Dictionary>
-              </sap:WorkflowViewStateService.ViewState>
-            </Assign>
-            <Assign sap:VirtualizedContainerService.HintSize="649.6,48" sap2010:WorkflowViewState.IdRef="Assign_12">
-              <Assign.To>
-                <OutArgument x:TypeArguments="x:String">[testSku]</OutArgument>
-              </Assign.To>
-              <Assign.Value>
-                <InArgument x:TypeArguments="x:String">[testItem.Value(Of String)("sku")]</InArgument>
-              </Assign.Value>
-              <sap:WorkflowViewStateService.ViewState>
-                <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                  <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                </scg:Dictionary>
-              </sap:WorkflowViewStateService.ViewState>
-            </Assign>
-            <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="GET /offers?sku=" sap:VirtualizedContainerService.HintSize="649.6,48" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_6" UnSafe="False" WorkflowFileName="HubRequest.xaml">
-              <ui:InvokeWorkflowFile.Arguments>
-                <InArgument x:TypeArguments="x:String" x:Key="in_Method">GET</InArgument>
-                <InArgument x:TypeArguments="x:String" x:Key="in_Url">[baseUrl &amp; "/offers?sku=" &amp; Uri.EscapeDataString(testSku)]</InArgument>
-                <InArgument x:TypeArguments="x:String" x:Key="in_Body">[String.Empty]</InArgument>
-                <InArgument x:TypeArguments="x:String" x:Key="in_IdempotencyKey">[String.Empty]</InArgument>
-                <OutArgument x:TypeArguments="x:Int32" x:Key="out_StatusCode">[status]</OutArgument>
-                <OutArgument x:TypeArguments="x:String" x:Key="out_Body">[body]</OutArgument>
-                <OutArgument x:TypeArguments="njl:JToken" x:Key="out_Json">[testOffersToken]</OutArgument>
-              </ui:InvokeWorkflowFile.Arguments>
-              <sap:WorkflowViewStateService.ViewState>
-                <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                  <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                </scg:Dictionary>
-              </sap:WorkflowViewStateService.ViewState>
-            </ui:InvokeWorkflowFile>
-            <Assign sap:VirtualizedContainerService.HintSize="649.6,48" sap2010:WorkflowViewState.IdRef="Assign_13">
-              <Assign.To>
-                <OutArgument x:TypeArguments="njl:JArray">[testOffers]</OutArgument>
-              </Assign.To>
-              <Assign.Value>
-                <InArgument x:TypeArguments="njl:JArray">[CType(testOffersToken, JArray)]</InArgument>
-              </Assign.Value>
-              <sap:WorkflowViewStateService.ViewState>
-                <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                  <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                </scg:Dictionary>
-              </sap:WorkflowViewStateService.ViewState>
-            </Assign>
-            <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="BuildItemFacts - Invoke Workflow File" sap:VirtualizedContainerService.HintSize="649.6,48" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_7" UnSafe="False" WorkflowFileName="Workflows\BuildItemFacts.xaml">
-              <ui:InvokeWorkflowFile.Arguments>
-                <OutArgument x:TypeArguments="njl:JObject" x:Key="out_BestOffer">[testBestOffer]</OutArgument>
-                <OutArgument x:TypeArguments="x:String" x:Key="out_FactsJson">[testFactsJson]</OutArgument>
-                <InArgument x:TypeArguments="njl:JArray" x:Key="in_Offers">[testOffers]</InArgument>
-                <InArgument x:TypeArguments="njl:JArray" x:Key="in_PurchaseOrders">[purchaseOrders]</InArgument>
-                <InArgument x:TypeArguments="njl:JArray" x:Key="in_FxRates">[fxRates]</InArgument>
-                <InArgument x:TypeArguments="scg:Dictionary(x:String, x:Decimal)" x:Key="in_SpentByCostCenter">[spentByCostCenter]</InArgument>
-                <InArgument x:TypeArguments="scg:Dictionary(x:String, njl:JObject)" x:Key="in_CostCentersById">[costCentersById]</InArgument>
-                <InArgument x:TypeArguments="scg:Dictionary(x:String, njl:JObject)" x:Key="in_SuppliersById">[suppliersById]</InArgument>
-                <InArgument x:TypeArguments="scg:Dictionary(x:String, njl:JObject)" x:Key="in_DemandBySku">[demandBySku]</InArgument>
-                <InArgument x:TypeArguments="scg:Dictionary(x:String, njl:JObject)" x:Key="in_StockBySku">[stockBySku]</InArgument>
-                <InArgument x:TypeArguments="njl:JObject" x:Key="in_Config">[CType(config, JObject)]</InArgument>
-                <InArgument x:TypeArguments="x:String" x:Key="in_BusinessDate">[businessDate]</InArgument>
-                <InArgument x:TypeArguments="x:String" x:Key="in_RunId">[context("run_id").ToString()]</InArgument>
-                <InArgument x:TypeArguments="njl:JObject" x:Key="in_Item">[testItem]</InArgument>
-              </ui:InvokeWorkflowFile.Arguments>
-              <sap:WorkflowViewStateService.ViewState>
-                <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                  <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                </scg:Dictionary>
-              </sap:WorkflowViewStateService.ViewState>
-            </ui:InvokeWorkflowFile>
-            <ui:LogMessage DisplayName="Log Message" sap:VirtualizedContainerService.HintSize="649.6,48" sap2010:WorkflowViewState.IdRef="LogMessage_8" Message="[$&quot;TEST {testSku} | facts_json: {testFactsJson}&quot;]">
-              <sap:WorkflowViewStateService.ViewState>
-                <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                  <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                </scg:Dictionary>
-              </sap:WorkflowViewStateService.ViewState>
-            </ui:LogMessage>
-          </Sequence>
-        </Sequence>
-      </ui:CommentOut.Body>
+    <Sequence DisplayName="Initiaizare stare rulare" sap:VirtualizedContainerService.HintSize="680,137.6" sap2010:WorkflowViewState.IdRef="Sequence_10">
       <sap:WorkflowViewStateService.ViewState>
         <scg:Dictionary x:TypeArguments="x:String, x:Object">
-          <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-          <x:Boolean x:Key="IsPinned">False</x:Boolean>
+          <x:Boolean x:Key="IsExpanded">True</x:Boolean>
         </scg:Dictionary>
       </sap:WorkflowViewStateService.ViewState>
-    </ui:CommentOut>
-    <If sap2010:Annotation.AnnotationText="Exemplu pentru un singur element: faptele ca JObject, facts_json, DecideItem, GuardDecision si fallback-ul MANUAL_REVIEW. Ruleaza doar cu runAgentExample = True: o rulare a agentului, ~0,2% din creditele lunii.&#xA;Inainte: agentProcess = numele procesului agentului, agentFolder = calea completa a folderului in care l-ati publicat (README)." Condition="[runAgentExample]" DisplayName="Exemplu: un element decis de agent (doar cu runAgentExample = True)" sap:VirtualizedContainerService.HintSize="680,48" sap2010:WorkflowViewState.IdRef="If_3">
-      <sap:WorkflowViewStateService.ViewState>
-        <scg:Dictionary x:TypeArguments="x:String, x:Object">
-          <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-          <x:Boolean x:Key="IsPinned">False</x:Boolean>
-        </scg:Dictionary>
-      </sap:WorkflowViewStateService.ViewState>
-      <If.Then>
-        <Sequence DisplayName="Exemplu: un element" sap:VirtualizedContainerService.HintSize="710.4,875.2" sap2010:WorkflowViewState.IdRef="Sequence_4">
-          <Sequence.Variables>
-            <Variable x:TypeArguments="njl:JObject" Name="facts" />
-            <Variable x:TypeArguments="x:String" Name="factsJson" />
-            <Variable x:TypeArguments="x:Boolean" Name="agentOk" />
-            <Variable x:TypeArguments="x:String" Name="outcome" />
-            <Variable x:TypeArguments="njl:JArray" Name="reasonCodes" />
-            <Variable x:TypeArguments="x:String" Name="explanation" />
-            <Variable x:TypeArguments="x:String" Name="rawOutput" />
-            <Variable x:TypeArguments="x:Boolean" Name="accepted" />
-            <Variable x:TypeArguments="x:String" Name="problem" />
-          </Sequence.Variables>
-          <sap:WorkflowViewStateService.ViewState>
-            <scg:Dictionary x:TypeArguments="x:String, x:Object">
-              <x:Boolean x:Key="IsExpanded">True</x:Boolean>
-            </scg:Dictionary>
-          </sap:WorkflowViewStateService.ViewState>
-          <Assign sap2010:Annotation.AnnotationText="Doar valori: date ISO, sume ca text zecimal, diferente deja calculate, datele de baza. Niciun verdict al regulilor." DisplayName="Faptele elementului, ca JObject" sap:VirtualizedContainerService.HintSize="680,48" sap2010:WorkflowViewState.IdRef="Assign_4">
-            <Assign.To>
-              <OutArgument x:TypeArguments="njl:JObject">[facts]</OutArgument>
-            </Assign.To>
-            <Assign.Value>
-              <InArgument x:TypeArguments="njl:JObject">[New JObject From {{"item_id", "EXEMPLU-1"}, {"business_date", businessDate}, {"amount_minus_limit", "-12.50"}, {"days_after_business_date", 3}, {"master_data", New JObject From {{"found", True}, {"name", "Furnizor &lt;Demo&gt; SRL"}}}}]</InArgument>
-            </Assign.Value>
-            <sap:WorkflowViewStateService.ViewState>
-              <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-              </scg:Dictionary>
-            </sap:WorkflowViewStateService.ViewState>
-          </Assign>
-          <Assign DisplayName="facts_json: JSON compact, cu &lt; si &gt; scrise \u003c si \u003e" sap:VirtualizedContainerService.HintSize="680,48" sap2010:WorkflowViewState.IdRef="Assign_5">
-            <Assign.To>
-              <OutArgument x:TypeArguments="x:String">[factsJson]</OutArgument>
-            </Assign.To>
-            <Assign.Value>
-              <InArgument x:TypeArguments="x:String">[facts.ToString(Formatting.None).Replace("&lt;", "\u003c").Replace("&gt;", "\u003e")]</InArgument>
-            </Assign.Value>
-            <sap:WorkflowViewStateService.ViewState>
-              <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-              </scg:Dictionary>
-            </sap:WorkflowViewStateService.ViewState>
-          </Assign>
-          <ui:LogMessage DisplayName="Log: faptele" sap:VirtualizedContainerService.HintSize="680,48" sap2010:WorkflowViewState.IdRef="LogMessage_5" Level="Info" Message="[&quot;EXEMPLU-1, facts_json: &quot; &amp; factsJson]">
-            <sap:WorkflowViewStateService.ViewState>
-              <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-              </scg:Dictionary>
-            </sap:WorkflowViewStateService.ViewState>
-          </ui:LogMessage>
-          <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="DecideItem: agentul decide elementul" sap:VirtualizedContainerService.HintSize="680,48" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_3" UnSafe="False" WorkflowFileName="DecideItem.xaml">
-            <ui:InvokeWorkflowFile.Arguments>
-              <InArgument x:TypeArguments="x:String" x:Key="in_ProcessName">[agentProcess]</InArgument>
-              <InArgument x:TypeArguments="x:String" x:Key="in_FolderPath">[agentFolder]</InArgument>
-              <InArgument x:TypeArguments="x:String" x:Key="in_FactsJson">[factsJson]</InArgument>
-              <InArgument x:TypeArguments="x:Int32" x:Key="in_TimeoutMs">[120000]</InArgument>
-              <OutArgument x:TypeArguments="x:Boolean" x:Key="out_Ok">[agentOk]</OutArgument>
-              <OutArgument x:TypeArguments="x:String" x:Key="out_Outcome">[outcome]</OutArgument>
-              <OutArgument x:TypeArguments="njl:JArray" x:Key="out_ReasonCodes">[reasonCodes]</OutArgument>
-              <OutArgument x:TypeArguments="x:String" x:Key="out_Explanation">[explanation]</OutArgument>
-              <OutArgument x:TypeArguments="x:String" x:Key="out_RawOutput">[rawOutput]</OutArgument>
-            </ui:InvokeWorkflowFile.Arguments>
-            <sap:WorkflowViewStateService.ViewState>
-              <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-              </scg:Dictionary>
-            </sap:WorkflowViewStateService.ViewState>
-          </ui:InvokeWorkflowFile>
-          <If Condition="[agentOk]" DisplayName="Agentul a raspuns?" sap:VirtualizedContainerService.HintSize="680,329.6" sap2010:WorkflowViewState.IdRef="If_4">
-            <If.Then>
-              <Sequence DisplayName="Then" sap:VirtualizedContainerService.HintSize="680,96" sap2010:WorkflowViewState.IdRef="Sequence_5">
-                <sap:WorkflowViewStateService.ViewState>
-                  <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                    <x:Boolean x:Key="IsExpanded">True</x:Boolean>
-                  </scg:Dictionary>
-                </sap:WorkflowViewStateService.ViewState>
-                <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="GuardDecision: garda, inainte de scrieri" sap:VirtualizedContainerService.HintSize="649.6,48" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_4" UnSafe="False" WorkflowFileName="GuardDecision.xaml">
-                  <ui:InvokeWorkflowFile.Arguments>
-                    <InArgument x:TypeArguments="x:String" x:Key="in_Outcome">[outcome]</InArgument>
-                    <InArgument x:TypeArguments="njl:JArray" x:Key="in_ReasonCodes">[reasonCodes]</InArgument>
-                    <OutArgument x:TypeArguments="x:Boolean" x:Key="out_Accepted">[accepted]</OutArgument>
-                    <OutArgument x:TypeArguments="x:String" x:Key="out_Problem">[problem]</OutArgument>
-                  </ui:InvokeWorkflowFile.Arguments>
-                  <sap:WorkflowViewStateService.ViewState>
-                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                    </scg:Dictionary>
-                  </sap:WorkflowViewStateService.ViewState>
-                </ui:InvokeWorkflowFile>
-              </Sequence>
-            </If.Then>
-            <If.Else>
-              <Sequence DisplayName="Else" sap:VirtualizedContainerService.HintSize="680,144" sap2010:WorkflowViewState.IdRef="Sequence_6">
-                <sap:WorkflowViewStateService.ViewState>
-                  <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                    <x:Boolean x:Key="IsExpanded">True</x:Boolean>
-                  </scg:Dictionary>
-                </sap:WorkflowViewStateService.ViewState>
-                <Assign DisplayName="Respins: fara raspuns" sap:VirtualizedContainerService.HintSize="649.6,48" sap2010:WorkflowViewState.IdRef="Assign_6">
-                  <Assign.To>
-                    <OutArgument x:TypeArguments="x:Boolean">[accepted]</OutArgument>
-                  </Assign.To>
-                  <Assign.Value>
-                    <InArgument x:TypeArguments="x:Boolean">False</InArgument>
-                  </Assign.Value>
-                  <sap:WorkflowViewStateService.ViewState>
-                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                    </scg:Dictionary>
-                  </sap:WorkflowViewStateService.ViewState>
-                </Assign>
-                <Assign DisplayName="Problema: agentul nu a raspuns" sap:VirtualizedContainerService.HintSize="649.6,48" sap2010:WorkflowViewState.IdRef="Assign_7">
-                  <Assign.To>
-                    <OutArgument x:TypeArguments="x:String">[problem]</OutArgument>
-                  </Assign.To>
-                  <Assign.Value>
-                    <InArgument x:TypeArguments="x:String">["agentul nu a dat un raspuns valid (vezi Warn-urile DecideItem)"]</InArgument>
-                  </Assign.Value>
-                  <sap:WorkflowViewStateService.ViewState>
-                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                    </scg:Dictionary>
-                  </sap:WorkflowViewStateService.ViewState>
-                </Assign>
-              </Sequence>
-            </If.Else>
-          </If>
-          <If Condition="[Not accepted]" DisplayName="Decizie respinsa?" sap:VirtualizedContainerService.HintSize="680,281.6" sap2010:WorkflowViewState.IdRef="If_5">
-            <If.Then>
-              <Sequence sap2010:Annotation.AnnotationText="Fallback: MANUAL_REVIEW fara coduri, in locul raspunsului agentului. Verificati in SPEC ce cere un MANUAL_REVIEW (unele proiecte cer un cod) si notati in README fiecare fallback." DisplayName="Fallback: MANUAL_REVIEW" sap:VirtualizedContainerService.HintSize="680,192" sap2010:WorkflowViewState.IdRef="Sequence_7">
-                <sap:WorkflowViewStateService.ViewState>
-                  <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                    <x:Boolean x:Key="IsExpanded">True</x:Boolean>
-                  </scg:Dictionary>
-                </sap:WorkflowViewStateService.ViewState>
-                <ui:LogMessage DisplayName="Log: fallback" sap:VirtualizedContainerService.HintSize="649.6,48" sap2010:WorkflowViewState.IdRef="LogMessage_6" Level="Warn" Message="[&quot;EXEMPLU-1: MANUAL_REVIEW in locul raspunsului agentului: &quot; &amp; problem &amp; If(String.IsNullOrEmpty(rawOutput), &quot;&quot;, &quot; | raspunsul: &quot; &amp; rawOutput)]">
-                  <sap:WorkflowViewStateService.ViewState>
-                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                    </scg:Dictionary>
-                  </sap:WorkflowViewStateService.ViewState>
-                </ui:LogMessage>
-                <Assign DisplayName="Outcome: MANUAL_REVIEW" sap:VirtualizedContainerService.HintSize="649.6,48" sap2010:WorkflowViewState.IdRef="Assign_8">
-                  <Assign.To>
-                    <OutArgument x:TypeArguments="x:String">[outcome]</OutArgument>
-                  </Assign.To>
-                  <Assign.Value>
-                    <InArgument x:TypeArguments="x:String">["MANUAL_REVIEW"]</InArgument>
-                  </Assign.Value>
-                  <sap:WorkflowViewStateService.ViewState>
-                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                    </scg:Dictionary>
-                  </sap:WorkflowViewStateService.ViewState>
-                </Assign>
-                <Assign DisplayName="Coduri: niciunul" sap:VirtualizedContainerService.HintSize="649.6,48" sap2010:WorkflowViewState.IdRef="Assign_9">
-                  <Assign.To>
-                    <OutArgument x:TypeArguments="njl:JArray">[reasonCodes]</OutArgument>
-                  </Assign.To>
-                  <Assign.Value>
-                    <InArgument x:TypeArguments="njl:JArray">[New JArray()]</InArgument>
-                  </Assign.Value>
-                  <sap:WorkflowViewStateService.ViewState>
-                    <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                      <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-                    </scg:Dictionary>
-                  </sap:WorkflowViewStateService.ViewState>
-                </Assign>
-              </Sequence>
-            </If.Then>
-          </If>
-          <ui:LogMessage sap2010:Annotation.AnnotationText="De aici urmeaza scrierile (POST) cu decizia finala, cu cheile din enunt." DisplayName="Log: decizia finala" sap:VirtualizedContainerService.HintSize="680,48" sap2010:WorkflowViewState.IdRef="LogMessage_7" Level="Info" Message="[&quot;EXEMPLU-1: &quot; &amp; outcome &amp; &quot; &quot; &amp; reasonCodes.ToString(Formatting.None) &amp; &quot; | &quot; &amp; explanation]">
-            <sap:WorkflowViewStateService.ViewState>
-              <scg:Dictionary x:TypeArguments="x:String, x:Object">
-                <x:Boolean x:Key="IsExpanded">False</x:Boolean>
-              </scg:Dictionary>
-            </sap:WorkflowViewStateService.ViewState>
-          </ui:LogMessage>
-        </Sequence>
-      </If.Then>
-    </If>
+    </Sequence>
   </Sequence>
 </Activity>

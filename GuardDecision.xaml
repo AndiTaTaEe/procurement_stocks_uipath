@@ -1,5 +1,6 @@
-<Activity mc:Ignorable="sap sap2010" x:Class="GuardDecision" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:njl="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+<Activity mc:Ignorable="sap sap2010" x:Class="GuardDecision" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:njl="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <x:Members>
+    <x:Property Name="in_BestOffer" Type="InArgument(njl:JObject)" />
     <x:Property Name="in_Outcome" Type="InArgument(x:String)" />
     <x:Property Name="in_ReasonCodes" Type="InArgument(njl:JArray)" />
     <x:Property Name="out_Accepted" Type="OutArgument(x:Boolean)" />
@@ -28,6 +29,13 @@
       <x:String>System.Linq</x:String>
       <x:String>UiPath.Core</x:String>
       <x:String>UiPath.Core.Activities</x:String>
+      <x:String>System.Reflection</x:String>
+      <x:String>System.Dynamic</x:String>
+      <x:String>System.ComponentModel</x:String>
+      <x:String>System.Collections.Specialized</x:String>
+      <x:String>System.Runtime.Serialization</x:String>
+      <x:String>System.Linq.Expressions</x:String>
+      <x:String>System.Numerics</x:String>
     </sco:Collection>
   </TextExpression.NamespacesForImplementation>
   <TextExpression.ReferencesForImplementation>
@@ -44,10 +52,53 @@
       <AssemblyReference>UiPath.System.Activities</AssemblyReference>
       <AssemblyReference>System.ObjectModel</AssemblyReference>
       <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+      <AssemblyReference>UiPath.Studio.Constants</AssemblyReference>
+      <AssemblyReference>System.Reflection.DispatchProxy</AssemblyReference>
+      <AssemblyReference>System.Reflection.Metadata</AssemblyReference>
+      <AssemblyReference>System.Reflection.TypeExtensions</AssemblyReference>
+      <AssemblyReference>System.Linq.Expressions</AssemblyReference>
+      <AssemblyReference>System.ComponentModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.EventBasedAsync</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.Primitives</AssemblyReference>
+      <AssemblyReference>System.Collections.NonGeneric</AssemblyReference>
+      <AssemblyReference>System.Collections.Specialized</AssemblyReference>
+      <AssemblyReference>System.Private.DataContractSerialization</AssemblyReference>
+      <AssemblyReference>System.Runtime.Serialization.Formatters</AssemblyReference>
+      <AssemblyReference>System.Runtime.Serialization.Primitives</AssemblyReference>
+      <AssemblyReference>System.Console</AssemblyReference>
+      <AssemblyReference>System.Memory</AssemblyReference>
+      <AssemblyReference>System.Private.Uri</AssemblyReference>
+      <AssemblyReference>System.Collections.Immutable</AssemblyReference>
+      <AssemblyReference>System.Linq.AsyncEnumerable</AssemblyReference>
+      <AssemblyReference>System.Linq.Parallel</AssemblyReference>
+      <AssemblyReference>System.Linq.Queryable</AssemblyReference>
+      <AssemblyReference>System.Runtime.Numerics</AssemblyReference>
     </sco:Collection>
   </TextExpression.ReferencesForImplementation>
-  <Sequence sap2010:Annotation.AnnotationText="Garda accepta sau respinge decizia agentului inainte de orice scriere. Nu decide in locul agentului: doar respinge un raspuns invalid. Completati-o pentru proiectul vostru, cu verificarile acestea, in ordine:&#xA;1. outcome este unul din rezultatele din SPEC;&#xA;2. fiecare cod din in_ReasonCodes este in lista de coduri din SPEC;&#xA;3. niciun cod nu apare de doua ori;&#xA;4. precedenta si regulile sarite din SPEC: codurile care nu pot aparea impreuna, codul care sta singur;&#xA;5. codurile se potrivesc cu outcome (de exemplu, rezultatul fara probleme nu are coduri);&#xA;6. conditiile scrierilor: datele de care au nevoie POST-urile urmatoare exista si sunt valide (adaugati argumentele de care aveti nevoie, de exemplu faptele).&#xA;Fiecare verificare este un If: daca problem este inca gol si regula e incalcata, problem primeste ce nu e bine. Asa cum vine, sablonul verifica doar ca outcome nu este gol." DisplayName="GuardDecision: decizia agentului, inainte de scrieri" sap2010:WorkflowViewState.IdRef="Sequence_1">
+  <Sequence sap2010:Annotation.AnnotationText="Garda accepta sau respinge decizia agentului inainte de orice scriere. Nu decide in locul agentului: doar respinge un raspuns invalid. Completati-o pentru proiectul vostru, cu verificarile acestea, in ordine:&#xA;1. outcome este unul din rezultatele din SPEC;&#xA;2. fiecare cod din in_ReasonCodes este in lista de coduri din SPEC;&#xA;3. niciun cod nu apare de doua ori;&#xA;4. precedenta si regulile sarite din SPEC: codurile care nu pot aparea impreuna, codul care sta singur;&#xA;5. codurile se potrivesc cu outcome (de exemplu, rezultatul fara probleme nu are coduri);&#xA;6. conditiile scrierilor: datele de care au nevoie POST-urile urmatoare exista si sunt valide (adaugati argumentele de care aveti nevoie, de exemplu faptele).&#xA;Fiecare verificare este un If: daca problem este inca gol si regula e incalcata, problem primeste ce nu e bine. Asa cum vine, sablonul verifica doar ca outcome nu este gol." DisplayName="GuardDecision: decizia agentului, inainte de scrieri" sap:VirtualizedContainerService.HintSize="803.4000000000001,1316.8" sap2010:WorkflowViewState.IdRef="Sequence_1">
     <Sequence.Variables>
+      <Variable x:TypeArguments="s:String[]" Name="requiredOfferFields">
+        <Variable.Default>
+          <VisualBasicValue x:TypeArguments="s:String[]" ExpressionText="{}{&quot;supplier_id&quot;, &quot;quantity&quot;, &quot;unit_price&quot;, &quot;currency&quot;, &quot;total_cost_ron&quot;}" />
+        </Variable.Default>
+      </Variable>
+      <Variable x:TypeArguments="x:Boolean" Name="needsOffer" />
+      <Variable x:TypeArguments="scg:List(x:String)" Name="codes" />
+      <Variable x:TypeArguments="s:String[]" Name="stopCodes">
+        <Variable.Default>
+          <VisualBasicValue x:TypeArguments="s:String[]" ExpressionText="{}{&quot;ITEM_DISCONTINUED&quot;, &quot;ABOVE_REORDER_POINT&quot;, &quot;NO_ELIGIBLE_SUPPLIER&quot;}" />
+        </Variable.Default>
+      </Variable>
+      <Variable x:TypeArguments="s:String[]" Name="validCodes">
+        <Variable.Default>
+          <VisualBasicValue x:TypeArguments="s:String[]" ExpressionText="{}{&quot;ITEM_DISCONTINUED&quot;, &quot;ABOVE_REORDER_POINT&quot;, &quot;NO_ELIGIBLE_SUPPLIER&quot;, &quot;PRICE_INCREASE_REVIEW&quot;, &quot;BUDGET_EXCEEDED&quot;}" />
+        </Variable.Default>
+      </Variable>
+      <Variable x:TypeArguments="s:String[]" Name="validOutcomes">
+        <Variable.Default>
+          <VisualBasicValue x:TypeArguments="s:String[]" ExpressionText="{}{&quot;ORDER_CREATED&quot;, &quot;NO_ACTION&quot;, &quot;MANUAL_REVIEW&quot;}" />
+        </Variable.Default>
+      </Variable>
       <Variable x:TypeArguments="x:String" Name="problem">
         <Variable.Default>
           <Literal x:TypeArguments="x:String" Value="" />
@@ -59,42 +110,243 @@
         <x:Boolean x:Key="IsExpanded">True</x:Boolean>
       </scg:Dictionary>
     </sap:WorkflowViewStateService.ViewState>
-    <If Condition="[problem = &quot;&quot; AndAlso String.IsNullOrWhiteSpace(in_Outcome)]" DisplayName="Verificarea 0: outcome gol?" sap2010:WorkflowViewState.IdRef="If_1">
+    <Assign DisplayName="initializare codes" sap:VirtualizedContainerService.HintSize="680,48" sap2010:WorkflowViewState.IdRef="Assign_4">
+      <Assign.To>
+        <OutArgument x:TypeArguments="scg:List(x:String)">[codes]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="scg:List(x:String)">[If(in_ReasonCodes Is Nothing, New List(Of String)(), in_ReasonCodes.Select(Function(t) t.ToString().Trim()).ToList())]</InArgument>
+      </Assign.Value>
+      <sap:WorkflowViewStateService.ViewState>
+        <scg:Dictionary x:TypeArguments="x:String, x:Object">
+          <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+        </scg:Dictionary>
+      </sap:WorkflowViewStateService.ViewState>
+    </Assign>
+    <If Condition="[problem = &quot;&quot; AndAlso String.IsNullOrWhiteSpace(in_Outcome)]" DisplayName="Verificarea 0: outcome gol?" sap:VirtualizedContainerService.HintSize="680,137.6" sap2010:WorkflowViewState.IdRef="If_1">
       <If.Then>
-        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_2">
-          <Assign DisplayName="Problema: outcome gol" sap2010:WorkflowViewState.IdRef="Assign_1">
+        <Sequence DisplayName="Then" sap:VirtualizedContainerService.HintSize="680,72" sap2010:WorkflowViewState.IdRef="Sequence_2">
+          <sap:WorkflowViewStateService.ViewState>
+            <scg:Dictionary x:TypeArguments="x:String, x:Object">
+              <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+            </scg:Dictionary>
+          </sap:WorkflowViewStateService.ViewState>
+          <Assign DisplayName="Problema: outcome gol" sap:VirtualizedContainerService.HintSize="649.6,48" sap2010:WorkflowViewState.IdRef="Assign_1">
             <Assign.To>
               <OutArgument x:TypeArguments="x:String">[problem]</OutArgument>
             </Assign.To>
             <Assign.Value>
               <InArgument x:TypeArguments="x:String">outcome gol</InArgument>
             </Assign.Value>
+            <sap:WorkflowViewStateService.ViewState>
+              <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+              </scg:Dictionary>
+            </sap:WorkflowViewStateService.ViewState>
           </Assign>
         </Sequence>
       </If.Then>
     </If>
-    <If Condition="[problem &lt;&gt; &quot;&quot;]" DisplayName="Decizie respinsa?" sap2010:WorkflowViewState.IdRef="If_2">
+    <If Condition="[problem = &quot;&quot; AndAlso Not validOutcomes.Contains(in_Outcome.Trim())]" DisplayName="Verificare 1: outcome valid?" sap:VirtualizedContainerService.HintSize="680,137.6" sap2010:WorkflowViewState.IdRef="If_3">
       <If.Then>
-        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_3">
-          <ui:LogMessage DisplayName="Log: decizie respinsa" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Warn" Message="[&quot;GuardDecision a respins decizia (&quot; &amp; problem &amp; &quot;): outcome &quot; &amp; If(in_Outcome, &quot;&quot;) &amp; &quot;, coduri &quot; &amp; If(in_ReasonCodes Is Nothing, &quot;(lipsesc)&quot;, in_ReasonCodes.ToString(Formatting.None))]" />
+        <Sequence DisplayName="Then" sap:VirtualizedContainerService.HintSize="680,72" sap2010:WorkflowViewState.IdRef="Sequence_4">
+          <sap:WorkflowViewStateService.ViewState>
+            <scg:Dictionary x:TypeArguments="x:String, x:Object">
+              <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+            </scg:Dictionary>
+          </sap:WorkflowViewStateService.ViewState>
+          <Assign sap:VirtualizedContainerService.HintSize="649.6,48" sap2010:WorkflowViewState.IdRef="Assign_5">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">[problem]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">[$"V1: outcome invalid '{in_Outcome}'"]</InArgument>
+            </Assign.Value>
+            <sap:WorkflowViewStateService.ViewState>
+              <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+              </scg:Dictionary>
+            </sap:WorkflowViewStateService.ViewState>
+          </Assign>
         </Sequence>
       </If.Then>
     </If>
-    <Assign DisplayName="out_Problem: prima problema gasita (gol = nicio problema)" sap2010:WorkflowViewState.IdRef="Assign_2">
+    <If Condition="[problem = &quot;&quot; AndAlso codes.Any(Function(code) Not validCodes.Contains(code))]" DisplayName="Verificare 2: toate codurile sunt in lista SPEC?" sap:VirtualizedContainerService.HintSize="680,137.6" sap2010:WorkflowViewState.IdRef="If_6">
+      <If.Then>
+        <Sequence DisplayName="Then" sap:VirtualizedContainerService.HintSize="680,72" sap2010:WorkflowViewState.IdRef="Sequence_5">
+          <sap:WorkflowViewStateService.ViewState>
+            <scg:Dictionary x:TypeArguments="x:String, x:Object">
+              <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+            </scg:Dictionary>
+          </sap:WorkflowViewStateService.ViewState>
+          <Assign sap:VirtualizedContainerService.HintSize="649.6,48" sap2010:WorkflowViewState.IdRef="Assign_8">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">[problem]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">[$"V2: cod necunoscut in [{String.Join(", ", codes)}]"]</InArgument>
+            </Assign.Value>
+            <sap:WorkflowViewStateService.ViewState>
+              <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+              </scg:Dictionary>
+            </sap:WorkflowViewStateService.ViewState>
+          </Assign>
+        </Sequence>
+      </If.Then>
+    </If>
+    <If Condition="[problem = &quot;&quot; AndAlso codes.Distinct(StringComparer.Ordinal).Count() &lt;&gt; codes.Count()]" DisplayName="Verificare 3: fara coduri duplicate?" sap:VirtualizedContainerService.HintSize="680,137.6" sap2010:WorkflowViewState.IdRef="If_7">
+      <If.Then>
+        <Sequence DisplayName="Then" sap:VirtualizedContainerService.HintSize="680,72" sap2010:WorkflowViewState.IdRef="Sequence_6">
+          <sap:WorkflowViewStateService.ViewState>
+            <scg:Dictionary x:TypeArguments="x:String, x:Object">
+              <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+            </scg:Dictionary>
+          </sap:WorkflowViewStateService.ViewState>
+          <Assign sap:VirtualizedContainerService.HintSize="649.6,48" sap2010:WorkflowViewState.IdRef="Assign_9">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">[problem]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">[$"V3: coduri duplicate in [{String.Join(", ", codes)}]"]</InArgument>
+            </Assign.Value>
+            <sap:WorkflowViewStateService.ViewState>
+              <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+              </scg:Dictionary>
+            </sap:WorkflowViewStateService.ViewState>
+          </Assign>
+        </Sequence>
+      </If.Then>
+    </If>
+    <If Condition="[problem = &quot;&quot; AndAlso codes.Any(Function(code) stopCodes.Contains(code)) AndAlso codes.Count() &gt; 1]" DisplayName="Verificare 4: precedenta (codurile de oprire apar singure)? " sap:VirtualizedContainerService.HintSize="680,137.6" sap2010:WorkflowViewState.IdRef="If_8">
+      <If.Then>
+        <Sequence DisplayName="Then" sap:VirtualizedContainerService.HintSize="680,72" sap2010:WorkflowViewState.IdRef="Sequence_7">
+          <sap:WorkflowViewStateService.ViewState>
+            <scg:Dictionary x:TypeArguments="x:String, x:Object">
+              <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+            </scg:Dictionary>
+          </sap:WorkflowViewStateService.ViewState>
+          <Assign sap:VirtualizedContainerService.HintSize="649.6,48" sap2010:WorkflowViewState.IdRef="Assign_10">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">[problem]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">[$"V4: cod de oprire combinat cu alte coduri [{String.Join(", ", codes)}]"]</InArgument>
+            </Assign.Value>
+            <sap:WorkflowViewStateService.ViewState>
+              <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+              </scg:Dictionary>
+            </sap:WorkflowViewStateService.ViewState>
+          </Assign>
+        </Sequence>
+      </If.Then>
+    </If>
+    <If Condition="[problem = &quot;&quot; AndAlso (&#xD;&#xA;    (in_Outcome.Trim() = &quot;ORDER_CREATED&quot; AndAlso codes.Count() &lt;&gt; 0) OrElse&#xD;&#xA;    (in_Outcome.Trim() = &quot;NO_ACTION&quot; AndAlso Not (codes.Count() = 1 AndAlso (codes(0) = &quot;ITEM_DISCONTINUED&quot; OrElse codes(0) = &quot;ABOVE_REORDER_POINT&quot;))) OrElse&#xD;&#xA;    (in_Outcome.Trim() = &quot;MANUAL_REVIEW&quot; AndAlso Not (codes.Count() &gt;= 1 AndAlso codes.All(Function(c) c = &quot;NO_ELIGIBLE_SUPPLIER&quot; OrElse c = &quot;PRICE_INCREASE_REVIEW&quot; OrElse c = &quot;BUDGET_EXCEEDED&quot;)))&#xD;&#xA;)]" DisplayName="Verificare 5: exista coerenta intre outcome uri si coduri? " sap:VirtualizedContainerService.HintSize="680,137.6" sap2010:WorkflowViewState.IdRef="If_9">
+      <If.Then>
+        <Sequence DisplayName="Then" sap:VirtualizedContainerService.HintSize="680,72" sap2010:WorkflowViewState.IdRef="Sequence_8">
+          <sap:WorkflowViewStateService.ViewState>
+            <scg:Dictionary x:TypeArguments="x:String, x:Object">
+              <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+            </scg:Dictionary>
+          </sap:WorkflowViewStateService.ViewState>
+          <Assign sap:VirtualizedContainerService.HintSize="649.6,48" sap2010:WorkflowViewState.IdRef="Assign_11">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">[problem]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">[$"V5: outcome '{in_Outcome}' incompatibil cu coduri [{String.Join(", ", codes)}]"]</InArgument>
+            </Assign.Value>
+            <sap:WorkflowViewStateService.ViewState>
+              <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+              </scg:Dictionary>
+            </sap:WorkflowViewStateService.ViewState>
+          </Assign>
+        </Sequence>
+      </If.Then>
+    </If>
+    <Assign sap:VirtualizedContainerService.HintSize="680,48" sap2010:WorkflowViewState.IdRef="Assign_13">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:Boolean">[needsOffer]</OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:Boolean">[(If(in_Outcome, "").Trim() = "ORDER_CREATED") OrElse (If(in_Outcome, "").Trim() = "MANUAL_REVIEW" AndAlso (codes.Contains("PRICE_INCREASE_REVIEW") OrElse codes.Contains("BUDGET_EXCEEDED")))]</InArgument>
+      </Assign.Value>
+      <sap:WorkflowViewStateService.ViewState>
+        <scg:Dictionary x:TypeArguments="x:String, x:Object">
+          <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+        </scg:Dictionary>
+      </sap:WorkflowViewStateService.ViewState>
+    </Assign>
+    <If Condition="[problem = &quot;&quot; AndAlso needsOffer AndAlso (in_BestOffer Is Nothing OrElse requiredOfferFields.Any(Function(f) in_BestOffer(f) Is Nothing OrElse in_BestOffer(f).Type = JTokenType.Null OrElse String.IsNullOrWhiteSpace(in_BestOffer(f).ToString())))]" DisplayName="Verificare 6: conditii de scriere (oferta aleasa exista si are campurile necesare?)" sap:VirtualizedContainerService.HintSize="680,137.6" sap2010:WorkflowViewState.IdRef="If_10">
+      <If.Then>
+        <Sequence DisplayName="Then" sap:VirtualizedContainerService.HintSize="680,72" sap2010:WorkflowViewState.IdRef="Sequence_9">
+          <sap:WorkflowViewStateService.ViewState>
+            <scg:Dictionary x:TypeArguments="x:String, x:Object">
+              <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+            </scg:Dictionary>
+          </sap:WorkflowViewStateService.ViewState>
+          <Assign sap:VirtualizedContainerService.HintSize="649.6,48" sap2010:WorkflowViewState.IdRef="Assign_12">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">[problem]</OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">["V6: oferta necesara pentru scriere lipseste sau are campuri goale"]</InArgument>
+            </Assign.Value>
+            <sap:WorkflowViewStateService.ViewState>
+              <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+              </scg:Dictionary>
+            </sap:WorkflowViewStateService.ViewState>
+          </Assign>
+        </Sequence>
+      </If.Then>
+    </If>
+    <If Condition="[problem &lt;&gt; &quot;&quot;]" DisplayName="Decizie respinsa?" sap:VirtualizedContainerService.HintSize="680,137.6" sap2010:WorkflowViewState.IdRef="If_2">
+      <If.Then>
+        <Sequence DisplayName="Then" sap:VirtualizedContainerService.HintSize="680,72" sap2010:WorkflowViewState.IdRef="Sequence_3">
+          <sap:WorkflowViewStateService.ViewState>
+            <scg:Dictionary x:TypeArguments="x:String, x:Object">
+              <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+            </scg:Dictionary>
+          </sap:WorkflowViewStateService.ViewState>
+          <ui:LogMessage DisplayName="Log: decizie respinsa" sap:VirtualizedContainerService.HintSize="649.6,48" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Warn" Message="[&quot;GuardDecision a respins decizia (&quot; &amp; problem &amp; &quot;): outcome &quot; &amp; If(in_Outcome, &quot;&quot;) &amp; &quot;, coduri &quot; &amp; If(in_ReasonCodes Is Nothing, &quot;(lipsesc)&quot;, in_ReasonCodes.ToString(Formatting.None))]">
+            <sap:WorkflowViewStateService.ViewState>
+              <scg:Dictionary x:TypeArguments="x:String, x:Object">
+                <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+              </scg:Dictionary>
+            </sap:WorkflowViewStateService.ViewState>
+          </ui:LogMessage>
+        </Sequence>
+      </If.Then>
+    </If>
+    <Assign DisplayName="out_Problem: prima problema gasita (gol = nicio problema)" sap:VirtualizedContainerService.HintSize="680,48" sap2010:WorkflowViewState.IdRef="Assign_2">
       <Assign.To>
         <OutArgument x:TypeArguments="x:String">[out_Problem]</OutArgument>
       </Assign.To>
       <Assign.Value>
         <InArgument x:TypeArguments="x:String">[problem]</InArgument>
       </Assign.Value>
+      <sap:WorkflowViewStateService.ViewState>
+        <scg:Dictionary x:TypeArguments="x:String, x:Object">
+          <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+        </scg:Dictionary>
+      </sap:WorkflowViewStateService.ViewState>
     </Assign>
-    <Assign DisplayName="out_Accepted: fara probleme" sap2010:WorkflowViewState.IdRef="Assign_3">
+    <Assign DisplayName="out_Accepted: fara probleme" sap:VirtualizedContainerService.HintSize="680,48" sap2010:WorkflowViewState.IdRef="Assign_3">
       <Assign.To>
         <OutArgument x:TypeArguments="x:Boolean">[out_Accepted]</OutArgument>
       </Assign.To>
       <Assign.Value>
         <InArgument x:TypeArguments="x:Boolean">[problem = ""]</InArgument>
       </Assign.Value>
+      <sap:WorkflowViewStateService.ViewState>
+        <scg:Dictionary x:TypeArguments="x:String, x:Object">
+          <x:Boolean x:Key="IsExpanded">False</x:Boolean>
+        </scg:Dictionary>
+      </sap:WorkflowViewStateService.ViewState>
     </Assign>
   </Sequence>
 </Activity>
