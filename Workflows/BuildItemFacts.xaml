@@ -109,42 +109,14 @@
       <Variable x:TypeArguments="x:Decimal" Name="bestTotalCostRon" />
       <Variable x:TypeArguments="x:Decimal" Name="bestFxRate" />
       <Variable x:TypeArguments="x:Decimal" Name="bestUnitPrice" />
-      <Variable x:TypeArguments="x:Decimal" Name="budgetRemainingAfter">
-        <Variable.Default>
-          <VisualBasicValue x:TypeArguments="x:Decimal" ExpressionText="0D" />
-        </Variable.Default>
-      </Variable>
-      <Variable x:TypeArguments="x:Decimal" Name="spentPlusCost">
-        <Variable.Default>
-          <VisualBasicValue x:TypeArguments="x:Decimal" ExpressionText="0D" />
-        </Variable.Default>
-      </Variable>
-      <Variable x:TypeArguments="x:Decimal" Name="spentSoFar">
-        <Variable.Default>
-          <VisualBasicValue x:TypeArguments="x:Decimal" ExpressionText="0D" />
-        </Variable.Default>
-      </Variable>
-      <Variable x:TypeArguments="x:Decimal" Name="budgetRon">
-        <Variable.Default>
-          <VisualBasicValue x:TypeArguments="x:Decimal" ExpressionText="0D" />
-        </Variable.Default>
-      </Variable>
+      <Variable x:TypeArguments="x:Decimal" Default="[0D]" Name="budgetRemainingAfter" />
+      <Variable x:TypeArguments="x:Decimal" Default="[0D]" Name="spentPlusCost" />
+      <Variable x:TypeArguments="x:Decimal" Default="[0D]" Name="spentSoFar" />
+      <Variable x:TypeArguments="x:Decimal" Default="[0D]" Name="budgetRon" />
       <Variable x:TypeArguments="x:String" Name="costCenterId" />
-      <Variable x:TypeArguments="s:Nullable(x:Decimal)" Name="priceDiffExact">
-        <Variable.Default>
-          <VisualBasicValue x:TypeArguments="s:Nullable(x:Decimal)" ExpressionText="Nothing" />
-        </Variable.Default>
-      </Variable>
-      <Variable x:TypeArguments="s:Nullable(x:Decimal)" Name="maxAllowedPriceExact">
-        <Variable.Default>
-          <VisualBasicValue x:TypeArguments="s:Nullable(x:Decimal)" ExpressionText="Nothing" />
-        </Variable.Default>
-      </Variable>
-      <Variable x:TypeArguments="s:Nullable(x:Decimal)" Name="unitPriceRonExact">
-        <Variable.Default>
-          <VisualBasicValue x:TypeArguments="s:Nullable(x:Decimal)" ExpressionText="Nothing" />
-        </Variable.Default>
-      </Variable>
+      <Variable x:TypeArguments="s:Nullable(x:Decimal)" Default="[Nothing]" Name="priceDiffExact" />
+      <Variable x:TypeArguments="s:Nullable(x:Decimal)" Default="[Nothing]" Name="maxAllowedPriceExact" />
+      <Variable x:TypeArguments="s:Nullable(x:Decimal)" Default="[Nothing]" Name="unitPriceRonExact" />
       <Variable x:TypeArguments="s:Nullable(x:Decimal)" Name="lastPriceRon" />
       <Variable x:TypeArguments="njl:JObject" Name="candidateObj" />
       <Variable x:TypeArguments="x:Decimal" Name="onTimeRate" />
@@ -167,25 +139,13 @@
       <Variable x:TypeArguments="x:String" Name="supplierId" />
       <Variable x:TypeArguments="s:DateTime" Name="fxDate" />
       <Variable x:TypeArguments="x:String" Name="fxDateStr" />
-      <Variable x:TypeArguments="s:DateTime" Name="bestFxDate">
-        <Variable.Default>
-          <VisualBasicValue x:TypeArguments="s:DateTime" ExpressionText="DateTime.MinValue" />
-        </Variable.Default>
-      </Variable>
+      <Variable x:TypeArguments="s:DateTime" Default="[DateTime.MinValue]" Name="bestFxDate" />
       <Variable x:TypeArguments="x:String" Name="etaStr" />
       <Variable x:TypeArguments="x:String" Name="poRunId" />
       <Variable x:TypeArguments="x:String" Name="poStatus" />
       <Variable x:TypeArguments="x:Int32" Name="stockPosition" />
-      <Variable x:TypeArguments="x:Int32" Name="incoming">
-        <Variable.Default>
-          <VisualBasicValue x:TypeArguments="x:Int32" ExpressionText="0" />
-        </Variable.Default>
-      </Variable>
-      <Variable x:TypeArguments="x:Int32" Name="reserved">
-        <Variable.Default>
-          <VisualBasicValue x:TypeArguments="x:Int32" ExpressionText="0" />
-        </Variable.Default>
-      </Variable>
+      <Variable x:TypeArguments="x:Int32" Default="[0]" Name="incoming" />
+      <Variable x:TypeArguments="x:Int32" Default="[0]" Name="reserved" />
       <Variable x:TypeArguments="x:Int32" Name="maxLeadTimeDays" />
       <Variable x:TypeArguments="x:Decimal" Name="priceIncreasePct" />
       <Variable x:TypeArguments="s:DateTime" Name="horizonLimitDay" />
@@ -195,11 +155,7 @@
       <Variable x:TypeArguments="x:String" Name="criticality" />
       <Variable x:TypeArguments="x:Int32" Default="[0]" Name="onHand" />
       <Variable x:TypeArguments="x:String" Name="sku" />
-      <Variable x:TypeArguments="x:Decimal" Name="avgDemand">
-        <Variable.Default>
-          <VisualBasicValue x:TypeArguments="x:Decimal" ExpressionText="0D" />
-        </Variable.Default>
-      </Variable>
+      <Variable x:TypeArguments="x:Decimal" Default="[0D]" Name="avgDemand" />
       <Variable x:TypeArguments="x:Int32" Name="refLeadTimeDays" />
       <Variable x:TypeArguments="x:Int32" Name="safetyStock" />
       <Variable x:TypeArguments="x:Int32" Name="maxStock" />
@@ -207,21 +163,9 @@
       <Variable x:TypeArguments="x:Int32" Name="reorderPoint" />
       <Variable x:TypeArguments="x:Int32" Name="stockMinusReorder" />
       <Variable x:TypeArguments="x:Int32" Name="need" />
-      <Variable x:TypeArguments="x:Int32" Name="baseQty">
-        <Variable.Default>
-          <VisualBasicValue x:TypeArguments="x:Int32" ExpressionText="0" />
-        </Variable.Default>
-      </Variable>
-      <Variable x:TypeArguments="x:Decimal" Name="eurRate">
-        <Variable.Default>
-          <VisualBasicValue x:TypeArguments="x:Decimal" ExpressionText="0D" />
-        </Variable.Default>
-      </Variable>
-      <Variable x:TypeArguments="scg:List(njl:JObject)" Name="eligibleOffers">
-        <Variable.Default>
-          <VisualBasicValue x:TypeArguments="scg:List(njl:JObject)" ExpressionText="New List(Of JObject)()" />
-        </Variable.Default>
-      </Variable>
+      <Variable x:TypeArguments="x:Int32" Default="[0]" Name="baseQty" />
+      <Variable x:TypeArguments="x:Decimal" Default="[0D]" Name="eurRate" />
+      <Variable x:TypeArguments="scg:List(njl:JObject)" Default="[New List(Of JObject)()]" Name="eligibleOffers" />
       <Variable x:TypeArguments="x:String" Name="lastPriceStr" />
       <Variable x:TypeArguments="njl:JObject" Name="factsObj" />
     </Sequence.Variables>
@@ -435,7 +379,7 @@
           </scg:Dictionary>
         </sap:WorkflowViewStateService.ViewState>
       </Assign>
-      <ui:ForEach x:TypeArguments="njl:JToken" CurrentIndex="{x:Null}" DisplayName="For Each po" sap:VirtualizedContainerService.HintSize="801.6,640" sap2010:WorkflowViewState.IdRef="ForEach`1_1" Values="[in_PurchaseOrders]">
+      <ui:ForEach x:TypeArguments="njl:JToken" CurrentIndex="{x:Null}" DisplayName="For Each po" sap:VirtualizedContainerService.HintSize="801.6,664" sap2010:WorkflowViewState.IdRef="ForEach`1_1" Values="[in_PurchaseOrders]">
         <ui:ForEach.Body>
           <ActivityAction x:TypeArguments="njl:JToken">
             <ActivityAction.Argument>
